@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Household pantry</title>
+<meta name="claude:search" content="A shared household pantry and nutrition app for two partners. Track groceries by category with automatic expiry estimates and a Use Soon list, import receipts, get recipe suggestions ranked by pantry match and macros, plan parties with a scaled shopping list, and plan a 7-day meal and prep calendar. Warm saffron kitchen look with bottom tabs, like a pantry tracker or meal planner app.">
+<meta name="theme-color" content="#f2b320">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16120e);--panel:light-dark(#fbf3e4,#221b14);--panel2:light-dark(#f6ead3,#2b2219);
+--ink:light-dark(#221a12,#f4ece0);--mut:light-dark(#6b5d4e,#b9aa96);--line:light-dark(#eadfcc,#3a3027);
+--saf:#f2b320;--saf-ink:#221a12;--chili:light-dark(#c4361c,#ff7f61);--basil:light-dark(#2e6b3a,#86d495);
+--warn:light-dark(#a45400,#ffb85c);--chip:light-dark(#fff,#1d1711);--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Rubik,"DM Sans",sans-serif;line-height:1.1;margin:0}
+h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--chili);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+.muted{color:var(--mut)}.small{font-size:13px}
+.hide{display:none!important}
+
+/* header */
+header{background:var(--saf);color:var(--saf-ink);padding:10px 16px 12px}
+.hrow{display:flex;align-items:center;gap:8px;max-width:1240px;margin:0 auto;flex-wrap:wrap}
+.hrow1{flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand h1{font-size:21px;white-space:nowrap}
+.brand svg{flex:none}
+.sync{font-size:13px;background:#ffffffa8;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.iconbtn{flex:none;border:0;background:#ffffff8c;border-radius:12px;width:44px;height:44px;display:grid;place-items:center;color:var(--saf-ink)}
+.prof{display:flex;gap:6px;flex-wrap:wrap}
+.prof button,.seg button{border:0;border-radius:99px;padding:6px 12px;min-height:38px;font-size:15px;background:#ffffff70;color:var(--saf-ink);font-weight:500}
+.prof button[aria-pressed=true]{background:var(--saf-ink);color:#fff}
+.seg{display:inline-flex;background:#ffffff70;border-radius:99px;padding:3px}
+.seg button{background:transparent;min-height:36px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--chili);color:#fff}
+.hrow2{margin-top:8px}
+
+main{max-width:1240px;margin:0 auto;padding:16px 16px 110px}
+section.tab{display:none}section.tab.on{display:block}
+
+/* nav */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:56px;color:var(--mut);font-size:12px;font-weight:500;border-radius:12px}
+nav.tabs button[aria-current=page]{color:var(--ink);background:var(--panel)}
+nav.tabs button[aria-current=page] svg{color:var(--chili)}
+@media(min-width:900px){
+ nav.tabs{top:0;bottom:0;right:auto;width:96px;grid-template-columns:1fr;grid-auto-rows:76px;align-content:start;padding-top:92px;border-top:0;border-right:1px solid var(--line);z-index:15}
+ header,main{margin-left:96px}
+ header{position:sticky;top:0;z-index:20}
+ header .hrow{max-width:1240px}
+ main{padding-bottom:40px}
+}
+
+/* generic */
+.card{background:var(--panel);border-radius:var(--r);padding:14px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.btn{border:0;border-radius:12px;padding:10px 14px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:700}
+.btn.alt{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.btn.hot{background:var(--chili);color:#fff}
+.btn.sm{min-height:38px;padding:7px 11px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=number],input[type=search],input[type=date],select,textarea{background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;font-size:16px;width:100%}
+textarea{min-height:120px;resize:vertical}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:99px;padding:6px 12px;min-height:38px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;border-radius:99px;padding:2px 9px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--panel2)}
+.pill.red{background:var(--chili);color:#fff}.pill.amb{background:var(--saf);color:var(--saf-ink)}.pill.grn{background:var(--basil);color:var(--bg)}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mut)}
+.secthead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:22px 0 10px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mut)}
+.flag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--panel2);color:var(--warn)}
+
+/* use soon hero */
+.soon{background:var(--chili);color:#fff;border-radius:18px;padding:16px;margin-bottom:6px}
+.soon h2{font-size:26px}
+.soon .list{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 2px 4px}
+.soon .it{flex:0 0 auto;width:178px;scroll-snap-align:start;background:#ffffff1f;border-radius:14px;padding:12px;display:grid;gap:6px}
+.soon .it b{font-size:17px}
+.soon .it .d{font-size:13px;opacity:.95}
+.soon .it button{border:0;border-radius:10px;min-height:38px;background:#fff;color:#7a200f;font-weight:700;font-size:14px}
+.soon .it button.o{background:transparent;color:#fff;border:1px solid #ffffff90}
+.soon.ok{background:var(--basil);color:var(--bg)}
+
+/* quick add */
+.qa{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 84px 96px}
+.qa .hint{grid-column:1/-1;font-size:14px;color:var(--mut);min-height:21px}
+.qa .full{grid-column:1/-1}
+@media(min-width:700px){.qa{grid-template-columns:minmax(0,2fr) 90px 100px minmax(0,1.3fr) auto}.qa .full{grid-column:auto}}
+
+/* pantry list */
+.cat{margin-top:16px}
+.cat h3{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:2px solid var(--ink)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.item .nm{border:0;background:none;text-align:left;padding:4px 0;font-weight:500;font-size:16px;min-height:40px}
+.item .nm small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.qty{display:flex;align-items:center;gap:2px;background:var(--chip);border:1px solid var(--line);border-radius:12px}
+.qty button{border:0;background:none;width:36px;height:38px;font-size:20px;line-height:1}
+.qty span{min-width:52px;text-align:center;font-size:14px}
+.done{border:0;border-radius:12px;background:var(--panel2);height:40px;padding:0 10px;font-size:14px;font-weight:500}
+@media(max-width:420px){.item{grid-template-columns:minmax(0,1fr) auto}.item .done{grid-column:2}.item .qty{grid-row:2;grid-column:1;justify-self:start}}
+
+/* recipes */
+.rc{background:var(--panel);border-radius:var(--r);padding:14px;display:grid;gap:8px;align-content:start}
+.rc .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.score{flex:none;text-align:center;background:var(--saf);color:var(--saf-ink);border-radius:12px;padding:6px 8px;min-width:56px}
+.score b{display:block;font:700 20px Rubik,sans-serif}.score span{font-size:11px}
+.macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+.macros div{background:var(--chip);border-radius:8px;padding:4px 2px}.macros b{display:block;font-size:15px}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--basil);border-radius:99px}
+.bar.over i{background:var(--chili)}
+.miss{font-size:14px;color:var(--warn)}
+.ing{margin:4px 0 0;padding-left:18px;font-size:14px}.ing li.have{color:var(--basil)}.ing li.no{color:var(--warn)}
+details summary{cursor:pointer;font-weight:500;min-height:32px;display:flex;align-items:center}
+.tdy{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.tdy .m{display:grid;gap:4px;font-size:13px}
+
+/* plan */
+.week{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+@media(min-width:1180px){.week{grid-template-columns:repeat(7,minmax(0,1fr))}.week .slot .rn{font-size:14px}}
+.day{background:var(--panel);border-radius:var(--r);padding:12px;display:grid;gap:8px;align-content:start}
+.day.today{outline:3px solid var(--saf)}
+.slot{background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:4px}
+.slot .lab{font-size:12px;color:var(--mut);font-weight:700}
+.slot .rn{font-weight:500}
+.slot .acts{display:flex;gap:6px;flex-wrap:wrap}
+.add{border:1px dashed var(--mut);background:none;border-radius:10px;min-height:40px;width:100%;color:var(--mut)}
+.prep li{display:flex;gap:6px;align-items:center;font-size:14px}
+.prep{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.prep input[type=checkbox]{width:22px;height:22px}
+
+/* import */
+.rev{width:100%;border-collapse:collapse;font-size:14px}
+.rev td,.rev th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.rev input,.rev select{min-height:38px;padding:6px 8px;font-size:16px}
+.rev input[type=checkbox]{width:22px;height:22px;min-height:0}
+.rev .dd{white-space:nowrap}.rev .dd input{width:70px;display:inline-block}
+@media(max-width:640px){.rev thead{display:none}.rev tr{display:grid;grid-template-columns:32px repeat(3,minmax(0,1fr));gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.rev td{border:0;padding:0}.rev td:nth-child(2){grid-column:2/5}.rev td:nth-child(3){grid-row:2;grid-column:2}.rev td:nth-child(4){grid-row:2;grid-column:3}.rev td.dd{grid-row:2;grid-column:4}.rev td.c{grid-row:3;grid-column:2/5}.rev .dd input{width:calc(100% - 38px)}}
+.mock{border:2px dashed var(--warn)}
+.live{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--basil);color:var(--bg)}
+.prev{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--warn);color:var(--bg)}
+.threads label{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.threads input{width:22px;height:22px;flex:none}
+
+/* party */
+.shop li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.shop{list-style:none;padding:0;margin:0}
+.shop input{width:22px;height:22px;flex:none}
+.shop li.got span{text-decoration:line-through;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--chili);min-height:44px}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.sheet{align-items:center}.sheet .in{border-radius:20px}}
+.sheet h2{margin-bottom:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;max-width:92vw;font-size:14px;box-shadow:0 6px 24px #0004}
+.toast button{border:0;background:var(--saf);color:var(--saf-ink);border-radius:10px;min-height:36px;padding:0 10px;font-weight:700}
+@media(min-width:900px){.toast{bottom:24px}}
+.arch h3{margin-top:14px}.arch p,.arch li{font-size:15px}.arch ul{padding-left:18px}
+code{background:var(--panel2);border-radius:6px;padding:1px 5px;font-size:13px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.sheet .in{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+</style>
+</head>
+<body>
+<header>
+ <div class="hrow hrow1">
+  <div class="brand">
+   <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="9" width="24" height="21" rx="4" fill="#221a12"/><rect x="8" y="4" width="18" height="7" rx="2" fill="#c4361c"/><circle cx="13" cy="19" r="3" fill="#f2b320"/><circle cx="21" cy="22" r="3" fill="#86d495"/></svg>
+   <h1>Pantry &amp; Plate</h1>
+  </div>
+  <span class="sync" id="syncBadge">This device</span>
+  <button class="iconbtn" id="setBtn" aria-label="Profiles, data and connections" data-act="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+ </div>
+ <div class="hrow hrow2">
+  <div class="prof" id="profBar" role="group" aria-label="Whose view"></div>
+  <div class="seg" role="group" aria-label="Ranking">
+   <button data-act="mode" data-v="taste" id="mTaste">Prioritize taste</button>
+   <button data-act="mode" data-v="macros" id="mMacros">Optimize macros</button>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+ <button data-tab="pantry"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M9 7h1M9 16h1"/></svg>Pantry</button>
+ <button data-tab="import"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Receipts</button>
+ <button data-tab="meals"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/></svg>Meals</button>
+ <button data-tab="party"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-4 4-5 6-5s5 1 6 5M12 20c1-4 2-5 4-5s5 1 6 5"/></svg>Party</button>
+ <button data-tab="plan"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
+</nav>
+
+<main>
+ <!-- PANTRY -->
+ <section class="tab" id="t-pantry">
+  <div id="soon"></div>
+  <div class="secthead"><h2>Quick add</h2><span class="note">Type an item; the shelf life fills itself in</span></div>
+  <form class="qa card" id="qaForm" autocomplete="off">
+   <input type="text" id="qaName" placeholder="Item, e.g. spinach" aria-label="Item name" list="qaList">
+   <input type="number" id="qaQty" min="0" step="any" aria-label="Quantity" placeholder="Qty">
+   <select id="qaUnit" aria-label="Unit"></select>
+   <select id="qaCat" aria-label="Category" class="full"></select>
+   <button class="btn hot full" type="submit">Add</button>
+   <div class="hint" id="qaHint"></div>
+  </form>
+  <datalist id="qaList"></datalist>
+  <div class="secthead"><h2 id="pantryTitle">Pantry</h2>
+   <input type="search" id="pSearch" placeholder="Search pantry" aria-label="Search pantry" style="max-width:260px">
+  </div>
+  <div class="chips" id="catChips"></div>
+  <div id="pantryList"></div>
+ </section>
+
+ <!-- IMPORT -->
+ <section class="tab" id="t-import">
+  <h2>Bring groceries in</h2>
+  <p class="muted" style="margin:6px 0 14px">Every import ends in a review list, so nothing lands in the pantry until you tick it.</p>
+  <div class="grid g2">
+   <div class="card">
+    <div class="row between"><h3>Gmail order emails</h3><span class="live" id="gmBadge">Live: your Gmail</span></div>
+    <p class="small muted">Looks for Whole Foods, Instacart, Amazon Fresh and Costco.com order emails from the last 45 days, using the Gmail connection in your Claude account. Nothing is read until you pick an email.</p>
+    <button class="btn" data-act="gmailScan" id="gmScan">Scan Gmail</button>
+    <div id="gmOut" class="threads"></div>
+   </div>
+   <div class="card">
+    <div class="row between"><h3>Receipt photo</h3><span class="live" id="phBadge">Live: Claude reads it</span></div>
+    <p class="small muted">Take a photo of a paper receipt, or pick a screenshot of a Costco app receipt. Claude reads the items; you check them.</p>
+    <div class="row">
+     <label class="btn alt" for="camIn">Take photo</label><input id="camIn" type="file" accept="image/*" capture="environment" class="hide">
+     <label class="btn alt" for="picIn">Choose photos</label><input id="picIn" type="file" accept="image/*" multiple class="hide">
+    </div>
+    <p class="small" id="phOut"></p>
+   </div>
+   <div class="card">
+    <h3>Paste receipt text</h3>
+    <textarea id="pasteBox" placeholder="Paste a receipt or order email here, for example:
+E 1234567 KS ORG SPINACH 4.99
+E 987654 AVOCADOS 6CT 6.49
+2 @ 3.99 GREEK YOGURT"></textarea>
+    <label class="row small" style="margin:8px 0"><input type="checkbox" id="pasteCostco" style="width:22px;height:22px"> This is a Costco receipt</label>
+    <div class="row">
+     <button class="btn" data-act="parseLocal">Read it here</button>
+     <button class="btn alt" data-act="parseClaude" id="parseClaudeBtn">Read with Claude</button>
+    </div>
+    <p class="small muted">"Read it here" runs on this phone with no AI. "Read with Claude" handles odd abbreviations better.</p>
+   </div>
+   <div class="card">
+    <div class="row between"><h3>Costco warehouse receipts</h3><span class="prev">No Costco connection</span></div>
+    <p class="small">Costco has no public receipt API and doesn't email warehouse receipts, so there is no honest one-tap sync. Two low-effort routes:</p>
+    <ol class="small" style="padding-left:18px">
+     <li><b>Phone:</b> Costco app → Account → Orders &amp; Purchases → Warehouse → open the receipt → screenshot → "Choose photos" above.</li>
+     <li><b>Computer:</b> on costco.com open the same receipt, then use the copy helper below and paste into "Paste receipt text".</li>
+    </ol>
+    <details><summary>Copy helper for a computer browser</summary>
+     <p class="small">Save this as a bookmark. On the receipt page, click it: it copies the selected text, or the whole page if nothing is selected. It only copies; it sends nothing anywhere. I haven't been able to test it on Costco's own page.</p>
+     <pre class="small" id="bmCode">javascript:(()=>{const t=String(getSelection())||document.body.innerText;navigator.clipboard.writeText(t).then(()=>alert('Receipt text copied. Paste it into Pantry & Plate.'))})()</pre>
+     <button class="btn alt sm" data-act="copyBm">Copy helper</button>
+    </details>
+    <p class="small muted">Costco.com online orders do arrive by email, so "Scan Gmail" covers those.</p>
+   </div>
+   <div class="card mock">
+    <div class="row between"><h3>Google Photos receipt album</h3><span class="prev">Preview, not connected</span></div>
+    <p class="small">Google closed general photo-library access to outside apps in 2025, and there is no Google Photos connector for Claude. Until there is, use "Take photo" or "Choose photos" above; on Android the picker can open your Google Photos receipts album directly.</p>
+    <button class="btn alt sm" disabled>Sync album (not available)</button>
+   </div>
+  </div>
+  <div id="review" class="card" style="margin-top:16px;display:none"></div>
+ </section>
+
+ <!-- MEALS -->
+ <section class="tab" id="t-meals">
+  <div class="card" id="todayCard"></div>
+  <div class="secthead"><h2 id="mealsTitle">Suggested for you</h2>
+   <input type="search" id="rSearch" placeholder="Search recipes" aria-label="Search recipes" style="max-width:240px">
+  </div>
+  <div class="chips" id="mealChips"></div>
+  <p class="note" id="hiddenNote"></p>
+  <div class="grid g2" id="recipeList"></div>
+ </section>
+
+ <!-- PARTY -->
+ <section class="tab" id="t-party">
+  <h2>Party mode</h2>
+  <div class="card" style="margin-top:12px">
+   <div class="row between"><label for="guestN"><b>Guests</b></label><b id="guestOut" style="font:700 28px Rubik,sans-serif">12</b></div>
+   <input type="range" id="guestN" min="2" max="40" value="12" aria-label="Number of guests">
+   <p class="small" style="margin:8px 0 4px"><b>Guest dietary needs</b> (every dish must fit all ticked)</p>
+   <div class="chips" id="partyDiets"></div>
+   <p class="note" style="margin-top:8px">The taste or macros switch at the top re-ranks these dishes too. Quantities scale so each dish serves every guest.</p>
+  </div>
+  <div class="secthead"><h2>Make now from your pantry</h2><span class="note" id="nowCount"></span></div>
+  <div class="grid g2" id="partyNow"></div>
+  <div class="secthead"><h2>Needs a shop</h2><span class="note">Tick dishes to put them on the menu</span></div>
+  <div class="grid g2" id="partyShopDishes"></div>
+  <div class="secthead"><h2>Party shopping list</h2><button class="btn alt sm" data-act="copyShop">Copy list</button></div>
+  <div class="card"><ul class="shop" id="shopList"></ul></div>
+ </section>
+
+ <!-- PLAN -->
+ <section class="tab" id="t-plan">
+  <div class="row between"><h2>This week's meals &amp; prep</h2>
+   <div class="row">
+    <button class="btn" data-act="calSync" id="calSyncBtn">Sync to Google Calendar</button>
+    <button class="btn alt" data-act="ics">Export .ics</button>
+   </div>
+  </div>
+  <p class="small muted" id="calStatus" style="margin:8px 0 14px"></p>
+  <div class="week" id="week"></div>
+ </section>
+</main>
+
+<div id="sheet" class="sheet hide" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script>
+{
+// ====== DATA: shelf-life knowledge ======
+// [pattern, canonical name, category, days, unit, default qty]
+const KB=[
+['olive oil|avocado oil|vegetable oil|canola|cooking oil|\\boil\\b','Cooking oil','Pantry Staples',365,'cup',4],
+['coconut milk','Coconut milk','Pantry Staples',730,'can',2],
+['almond milk|oat milk|soy milk','Plant milk','Dairy & Eggs',10,'qt',1],
+['peanut butter','Peanut butter','Pantry Staples',180,'oz',16],
+['sour cream','Sour cream','Dairy & Eggs',14,'oz',16],
+['cream cheese','Cream cheese','Dairy & Eggs',21,'oz',8],
+['heavy cream|whipping cream|\\bcream\\b','Heavy cream','Dairy & Eggs',10,'cup',2],
+['tortilla chip|\\bchips\\b','Tortilla chips','Pantry Staples',60,'oz',16],
+['tortilla|\\bwraps?\\b','Tortillas','Pantry Staples',14,'ea',10],
+['crushed tomato|diced tomato|canned tomato|tomato puree|tomato sauce|tomato paste','Canned tomatoes','Pantry Staples',730,'can',2],
+['marinara|pasta sauce','Marinara sauce','Pantry Staples',365,'oz',24],
+['rotisserie','Rotisserie chicken','Proteins',3,'lb',2.5],
+['frozen chicken|chicken.*frozen','Frozen chicken breast','Proteins',180,'lb',3],
+['chicken|chkn','Chicken breast','Proteins',2,'lb',2],
+['ground turkey|turkey','Ground turkey','Proteins',2,'lb',1],
+['ground beef|beef|steak','Beef','Proteins',2,'lb',1],
+['salmon|\\bfish\\b|cod|tilapia','Salmon','Proteins',2,'lb',1],
+['shrimp|prawn','Shrimp (frozen)','Proteins',180,'lb',2],
+['tofu','Tofu','Proteins',21,'oz',14],
+['bacon','Bacon','Proteins',7,'oz',12],
+['frozen berr|berr.*frozen','Frozen berries','Costco Bulk',180,'lb',3],
+['spinach|palak','Spinach','Produce',5,'oz',10],
+['strawberr','Strawberries','Produce',4,'oz',16],
+['blueberr','Blueberries','Produce',6,'oz',12],
+['raspberr|blackberr|berr','Berries','Produce',4,'oz',12],
+['avocado','Avocados','Produce',4,'ea',4],
+['banana','Bananas','Produce',5,'ea',6],
+['pineapple','Pineapple','Produce',4,'ea',1],
+['apple','Apples','Produce',21,'ea',6],
+['tomato','Tomatoes','Produce',5,'ea',4],
+['onion','Onions','Produce',30,'ea',4],
+['garlic','Garlic','Produce',60,'clove',20],
+['ginger','Ginger','Produce',21,'oz',4],
+['cilantro|coriander leaves|dhania','Cilantro','Produce',7,'bunch',1],
+['\\bmint\\b','Mint','Produce',7,'bunch',1],
+['green chil|serrano|jalapeno|thai chil','Green chilies','Produce',10,'ea',8],
+['sweet potato','Sweet potatoes','Produce',21,'lb',3],
+['potato','Potatoes','Produce',30,'lb',5],
+['bell pepper|capsicum|peppers','Bell peppers','Produce',7,'ea',3],
+['broccoli|brocc','Broccoli','Produce',5,'oz',16],
+['carrot','Carrots','Produce',21,'lb',2],
+['cucumber|cuke','Cucumbers','Produce',7,'ea',3],
+['lemon','Lemons','Produce',21,'ea',4],
+['\\blimes?\\b','Limes','Produce',21,'ea',4],
+['mushroom','Mushrooms','Produce',6,'oz',8],
+['zucchini','Zucchini','Produce',6,'ea',2],
+['green bean','Green beans','Produce',6,'oz',12],
+['cauliflower','Cauliflower','Produce',7,'ea',1],
+['lettuce|romaine|salad|greens|arugula','Salad greens','Produce',5,'oz',10],
+['\\bcorn\\b','Corn','Produce',4,'ea',4],
+['grape','Grapes','Produce',7,'oz',16],
+['orange|mandarin|clementine|cutie','Mandarins','Produce',14,'ea',8],
+['okra|bhindi','Okra','Produce',4,'oz',12],
+['eggplant|brinjal','Eggplant','Produce',6,'ea',2],
+['\\bmilk\\b','Milk','Dairy & Eggs',7,'gal',1],
+['yogurt|yoghurt|dahi|\\bcurd\\b','Yogurt','Dairy & Eggs',14,'oz',32],
+['paneer','Paneer','Dairy & Eggs',10,'oz',14],
+['cheddar|shredded cheese|mexican blend','Cheddar cheese','Dairy & Eggs',28,'oz',16],
+['mozzarella','Mozzarella','Dairy & Eggs',21,'oz',16],
+['parmesan|parmigiano','Parmesan','Dairy & Eggs',60,'oz',6],
+['feta','Feta','Dairy & Eggs',14,'oz',8],
+['cheese','Cheese','Dairy & Eggs',21,'oz',8],
+['ghee','Ghee','Pantry Staples',180,'oz',16],
+['butter','Butter','Dairy & Eggs',60,'oz',16],
+['\\beggs?\\b','Eggs','Dairy & Eggs',28,'ea',12],
+['chickpea|garbanzo|chana|chole','Chickpeas (canned)','Pantry Staples',730,'can',2],
+['lentil|\\bdal\\b|toor|masoor|moong|urad','Lentils','Pantry Staples',365,'cup',4],
+['black bean|kidney bean|rajma|pinto','Beans (canned)','Pantry Staples',730,'can',2],
+['basmati|\\brice\\b','Basmati rice','Pantry Staples',365,'lb',5],
+['spaghetti|penne|pasta|macaroni|noodle|fusilli','Pasta','Pantry Staples',365,'oz',16],
+['quinoa','Quinoa','Pantry Staples',365,'cup',3],
+['\\boats?\\b|oatmeal','Rolled oats','Pantry Staples',365,'cup',6],
+['flour|atta|maida','Flour','Pantry Staples',180,'cup',10],
+['soy sauce|tamari','Soy sauce','Pantry Staples',730,'tbsp',30],
+['honey','Honey','Pantry Staples',730,'tbsp',30],
+['almond|cashew|walnut|pistachio|\\bnuts\\b','Nuts','Pantry Staples',180,'oz',16],
+['naan|roti|chapati','Naan','Pantry Staples',7,'ea',4],
+['bread|bagel|bun','Bread','Pantry Staples',7,'ea',1],
+['garam masala|turmeric|cumin|chili powder|spice|masala|paprika','Spices','Pantry Staples',365,'jar',1],
+['sugar','Sugar','Pantry Staples',730,'cup',4],
+['\\bsalt\\b','Salt','Pantry Staples',1825,'cup',2],
+['cereal|granola','Cereal','Pantry Staples',180,'oz',16],
+['coffee','Coffee','Pantry Staples',180,'oz',16],
+['frozen','Frozen food','Pantry Staples',180,'ea',1]
+].map(([p,n,c,d,u,q])=>({re:new RegExp(p,'i'),n,c,d,u,q}));
+const CATS=['Produce','Dairy & Eggs','Proteins','Pantry Staples','Costco Bulk'];
+const UNITS=['ea','oz','lb','g','kg','cup','tbsp','tsp','ml','l','qt','gal','can','bunch','clove','jar','pack'];
+const UF={g:['m',1],kg:['m',1000],oz:['m',28.35],lb:['m',453.6],ml:['v',1],l:['v',1000],tsp:['v',4.93],tbsp:['v',14.8],cup:['v',236.6],qt:['v',946],gal:['v',3785]};
+const DIETS=[['vegetarian','Vegetarian','veg'],['vegan','Vegan','vegan'],['gluten-free','Gluten-free','gf'],['dairy-free','Dairy-free','df'],['nut-free','Nut-free','nf'],['egg-free','Egg-free','ef']];
+
+// ====== DATA: recipes ======
+// ing: [match pattern, label, qty, unit, optional]
+const R=[
+{id:'palak',n:'Palak paneer',cu:'Indian',t:35,sv:4,meal:['lunch','dinner'],kid:0,party:1,taste:9,kcal:390,p:18,c:14,f:29,d:{veg:1,gf:1,nf:1,ef:1},al:['dairy'],
+ ing:[['spinach','spinach',10,'oz'],['paneer','paneer',14,'oz'],['onion','onion',1,'ea'],['^(?!.*(can|crushed|diced|sauce|paste|marinara)).*tomato','tomatoes',2,'ea'],['garlic','garlic',4,'clove'],['ginger','ginger',1,'oz'],['green chil','green chilies',2,'ea'],['heavy cream|whipping cream|^cream','heavy cream',0.25,'cup'],['spice|masala','garam masala & cumin',1,'jar',1],['oil','oil',2,'tbsp',1],['naan|roti','naan, to serve',4,'ea',1]],
+ st:['Wilt the spinach in boiling water for 1 minute, cool, and blend smooth.','Fry onion, garlic, ginger and chilies in oil until golden, then add tomatoes and spices and cook 5 minutes.','Stir in the spinach purée and cream, simmer 5 minutes, fold in cubed paneer and warm through.']},
+{id:'chana',n:'Chana masala with rice',cu:'Indian',t:30,sv:4,meal:['lunch','dinner'],kid:0,party:1,taste:8,kcal:420,p:15,c:62,f:12,d:{veg:1,vegan:1,gf:1,df:1,nf:1,ef:1},al:[],
+ ing:[['chickpea|garbanzo|chana','chickpeas',2,'can'],['onion','onion',1,'ea'],['canned tomato|crushed tomato|diced tomato|tomato puree','canned tomatoes',1,'can'],['ginger','ginger',1,'oz'],['garlic','garlic',4,'clove'],['cilantro','cilantro',0.5,'bunch'],['basmati|\\brice\\b','basmati rice',0.7,'lb'],['spice|masala','chana masala spices',1,'jar',1],['lemon','lemon',1,'ea',1],['oil','oil',2,'tbsp',1]],
+ st:['Start the rice.','Brown onion, ginger and garlic, add spices for 30 seconds, then the tomatoes.','Add drained chickpeas and a cup of water, simmer 15 minutes, mash a few, finish with lemon and cilantro.']},
+{id:'tikka',n:'Chicken tikka masala',cu:'Indian',t:45,sv:4,meal:['dinner'],kid:1,party:1,taste:10,kcal:560,p:42,c:48,f:22,d:{gf:1,nf:1,ef:1},al:['dairy'],prep:'Marinate the chicken in yogurt and spices for tikka masala',
+ ing:[['^(?!.*rotisserie).*chicken','chicken breast',1.5,'lb'],['yogurt','yogurt',8,'oz'],['onion','onion',1,'ea'],['canned tomato|crushed tomato|diced tomato|tomato puree','canned tomatoes',1,'can'],['heavy cream|whipping cream|^cream','heavy cream',0.5,'cup'],['garlic','garlic',5,'clove'],['ginger','ginger',1,'oz'],['basmati|\\brice\\b','basmati rice',0.7,'lb'],['spice|masala','tikka spices',1,'jar',1]],
+ st:['Marinate chicken pieces in yogurt, garlic, ginger and spices (2 hours or overnight).','Sear or broil the chicken until charred at the edges.','Cook onion and tomatoes into a thick sauce, add cream and the chicken, simmer 10 minutes. Serve with rice.']},
+{id:'dal',n:'Dal tadka with rice',cu:'Indian',t:35,sv:4,meal:['lunch','dinner'],kid:1,party:0,taste:8,kcal:410,p:17,c:70,f:8,d:{veg:1,vegan:1,gf:1,df:1,nf:1,ef:1},al:[],
+ ing:[['lentil|\\bdal\\b|masoor|toor','red lentils',1,'cup'],['^(?!.*(can|crushed|diced|sauce|paste|marinara)).*tomato','tomatoes',2,'ea'],['onion','onion',1,'ea'],['garlic','garlic',4,'clove'],['green chil','green chilies',1,'ea'],['basmati|\\brice\\b','basmati rice',0.7,'lb'],['cilantro','cilantro',0.25,'bunch',1],['spice|masala|cumin|turmeric','cumin & turmeric',1,'jar',1],['oil','oil',2,'tbsp',1]],
+ st:['Rinse lentils and simmer with turmeric and 3 cups water for 20 minutes.','Fry cumin, garlic, onion, chili and tomato in oil for the tadka.','Pour the tadka over the dal, simmer 3 minutes, serve with rice.']},
+{id:'teriyaki',n:'Teriyaki chicken rice bowl',cu:'Weeknight bowl',t:30,sv:4,meal:['lunch','dinner'],kid:1,party:0,taste:8,kcal:520,p:38,c:62,f:12,d:{df:1,nf:1,ef:1},al:['soy','gluten'],
+ ing:[['^(?!.*rotisserie).*chicken','chicken breast',1.5,'lb'],['basmati|\\brice\\b','rice',0.7,'lb'],['broccoli','broccoli',12,'oz'],['carrot','carrots',0.5,'lb'],['soy sauce|tamari','soy sauce',4,'tbsp'],['honey','honey',3,'tbsp'],['garlic','garlic',3,'clove'],['ginger','ginger',0.5,'oz']],
+ st:['Cook rice. Whisk soy sauce, honey, garlic and ginger.','Sear sliced chicken, add the sauce and reduce until glossy.','Steam broccoli and carrots, then build bowls.']},
+{id:'quinoa',n:'Mediterranean chickpea quinoa bowl',cu:'Weeknight bowl',t:25,sv:4,meal:['lunch','dinner'],kid:0,party:1,taste:7,kcal:430,p:15,c:55,f:17,d:{veg:1,vegan:1,gf:1,df:1,nf:1,ef:1},al:[],
+ ing:[['quinoa','quinoa',1,'cup'],['chickpea|garbanzo|chana','chickpeas',1,'can'],['cucumber','cucumber',1,'ea'],['^(?!.*(can|crushed|diced|sauce|paste|marinara)).*tomato','tomatoes',2,'ea'],['avocado','avocados',2,'ea'],['spinach','spinach',4,'oz'],['lemon','lemon',1,'ea'],['oil','olive oil',3,'tbsp',1]],
+ st:['Simmer quinoa in 2 cups water for 15 minutes.','Chop cucumber, tomatoes and avocado; rinse chickpeas.','Toss everything with spinach, lemon juice, olive oil and salt.']},
+{id:'salmon',n:'Salmon avocado rice bowl',cu:'Weeknight bowl',t:25,sv:3,meal:['lunch','dinner'],kid:0,party:0,taste:9,kcal:580,p:36,c:52,f:24,d:{df:1,nf:1,ef:1},al:['fish','soy','gluten'],
+ ing:[['salmon','salmon',1,'lb'],['basmati|\\brice\\b','rice',0.55,'lb'],['avocado','avocados',2,'ea'],['cucumber','cucumber',1,'ea'],['soy sauce|tamari','soy sauce',3,'tbsp'],['\\blimes?\\b','lime',1,'ea',1]],
+ st:['Cook rice.','Roast salmon at 425°F for 12 minutes, brushed with a little soy sauce.','Flake over rice with sliced avocado and cucumber; squeeze lime.']},
+{id:'meatballs',n:'Spaghetti and turkey meatballs',cu:'Pasta',t:40,sv:4,meal:['dinner'],kid:1,party:1,taste:9,kcal:610,p:38,c:70,f:18,d:{nf:1},al:['gluten','dairy','egg'],
+ ing:[['turkey','ground turkey',1,'lb'],['spaghetti|pasta|penne','spaghetti',16,'oz'],['marinara|pasta sauce','marinara sauce',24,'oz'],['parmesan','parmesan',2,'oz'],['\\beggs?\\b','egg',1,'ea'],['garlic','garlic',3,'clove'],['bread','breadcrumbs',1,'ea',1]],
+ st:['Mix turkey, egg, garlic, half the parmesan and crumbs; roll 16 meatballs.','Brown the meatballs, add marinara and simmer 15 minutes.','Boil spaghetti, toss with sauce, top with parmesan.']},
+{id:'mushpasta',n:'Creamy mushroom and spinach penne',cu:'Pasta',t:25,sv:4,meal:['lunch','dinner'],kid:1,party:1,taste:9,kcal:590,p:19,c:72,f:25,d:{veg:1,nf:1,ef:1},al:['gluten','dairy'],
+ ing:[['penne|pasta|spaghetti','penne',12,'oz'],['mushroom','mushrooms',8,'oz'],['spinach','spinach',5,'oz'],['heavy cream|whipping cream|^cream','heavy cream',0.75,'cup'],['parmesan','parmesan',2,'oz'],['garlic','garlic',4,'clove'],['butter','butter',1,'oz',1]],
+ st:['Boil penne.','Brown mushrooms in butter, add garlic, then cream and simmer 3 minutes.','Stir in spinach, parmesan and the drained pasta.']},
+{id:'tofu',n:'Tofu veggie stir-fry',cu:'Stir-fry',t:25,sv:4,meal:['lunch','dinner'],kid:0,party:0,taste:7,kcal:400,p:20,c:52,f:13,d:{veg:1,vegan:1,df:1,nf:1,ef:1},al:['soy','gluten'],
+ ing:[['tofu','extra-firm tofu',14,'oz'],['broccoli','broccoli',8,'oz'],['bell pepper|peppers','bell peppers',2,'ea'],['carrot','carrots',0.5,'lb'],['soy sauce|tamari','soy sauce',3,'tbsp'],['garlic','garlic',3,'clove'],['ginger','ginger',0.5,'oz'],['basmati|\\brice\\b','rice',0.55,'lb']],
+ st:['Press and cube tofu; crisp it in a hot pan.','Stir-fry vegetables with garlic and ginger for 4 minutes.','Add tofu and soy sauce, toss, serve over rice.']},
+{id:'shrimp',n:'Garlic shrimp stir-fry',cu:'Stir-fry',t:20,sv:4,meal:['dinner'],kid:0,party:1,taste:8,kcal:380,p:30,c:45,f:9,d:{df:1,nf:1,ef:1},al:['shellfish','soy','gluten'],
+ ing:[['shrimp|prawn','shrimp',1,'lb'],['bell pepper|peppers','bell peppers',2,'ea'],['broccoli','broccoli',8,'oz'],['soy sauce|tamari','soy sauce',3,'tbsp'],['garlic','garlic',5,'clove'],['basmati|\\brice\\b','rice',0.55,'lb'],['honey','honey',1,'tbsp',1]],
+ st:['Thaw shrimp under cold water.','Stir-fry vegetables 3 minutes, push aside, sear shrimp with garlic 2 minutes.','Add soy sauce and honey, toss, serve with rice.']},
+{id:'quesadilla',n:'Cheesy veggie quesadillas',cu:'Kid-friendly',t:15,sv:4,meal:['lunch','dinner'],kid:1,party:1,taste:8,kcal:450,p:20,c:40,f:23,d:{veg:1,nf:1,ef:1},al:['gluten','dairy'],
+ ing:[['^(?!.*chip).*tortilla','tortillas',8,'ea'],['cheddar|shredded|cheese','shredded cheddar',8,'oz'],['bell pepper|peppers','bell pepper',1,'ea'],['spinach','spinach',3,'oz'],['\\bcorn\\b','corn',1,'ea',1],['sour cream','sour cream',4,'oz',1]],
+ st:['Chop pepper and spinach finely so little ones don\'t pick them out.','Fill tortillas with cheese and veg, fold, and toast both sides until melty.','Cut into triangles; serve with sour cream.']},
+{id:'pancakes',n:'Banana berry pancakes',cu:'Breakfast',t:20,sv:4,meal:['breakfast'],kid:1,party:0,taste:9,kcal:380,p:11,c:58,f:12,d:{veg:1,nf:1},al:['gluten','dairy','egg'],
+ ing:[['flour|atta|maida','flour',1.5,'cup'],['^(?!.*(coconut|almond|oat|soy)).*\\bmilk\\b','milk',1.25,'cup'],['\\beggs?\\b','eggs',2,'ea'],['butter','butter',2,'oz'],['banana','bananas',2,'ea'],['berr','berries',6,'oz']],
+ st:['Whisk flour, milk, eggs and melted butter; fold in mashed banana.','Cook small pancakes on a buttered pan.','Top with berries.']},
+{id:'parfait',n:'Berry yogurt parfait',cu:'Breakfast',t:5,sv:2,meal:['breakfast'],kid:1,party:0,taste:7,kcal:320,p:18,c:42,f:9,d:{veg:1,ef:1},al:['dairy','nuts'],
+ ing:[['yogurt','Greek yogurt',16,'oz'],['berr','berries',6,'oz'],['\\boats?\\b','rolled oats',0.5,'cup'],['honey','honey',2,'tbsp'],['almond|nuts','almonds',1,'oz']],
+ st:['Layer yogurt, berries and oats in two glasses.','Drizzle honey and scatter chopped almonds.']},
+{id:'omelette',n:'Masala omelette',cu:'Breakfast',t:15,sv:2,meal:['breakfast','lunch'],kid:0,party:0,taste:8,kcal:330,p:19,c:22,f:18,d:{veg:1,gf:1,df:1,nf:1},al:['egg'],
+ ing:[['\\beggs?\\b','eggs',4,'ea'],['onion','onion',0.5,'ea'],['^(?!.*(can|crushed|diced|sauce|paste|marinara)).*tomato','tomato',1,'ea'],['green chil','green chili',1,'ea'],['cilantro','cilantro',0.25,'bunch',1],['bread','toast',1,'ea',1]],
+ st:['Whisk eggs with chopped onion, tomato, chili, cilantro and salt.','Cook in a hot oiled pan, fold, serve with toast.']},
+{id:'paneertikka',n:'Paneer tikka skewers',cu:'Party',t:30,sv:6,meal:['dinner'],kid:0,party:1,taste:9,kcal:310,p:17,c:10,f:22,d:{veg:1,gf:1,nf:1,ef:1},al:['dairy'],prep:'Marinate paneer and peppers for the tikka skewers',
+ ing:[['paneer','paneer',14,'oz'],['bell pepper|peppers','bell peppers',2,'ea'],['onion','onion',1,'ea'],['yogurt','yogurt',8,'oz'],['lemon','lemon',1,'ea'],['spice|masala','tikka spices',1,'jar',1]],
+ st:['Marinate paneer and vegetable chunks in yogurt, lemon and spices for an hour.','Thread onto skewers.','Broil or grill 8 to 10 minutes, turning once.']},
+{id:'guac',n:'Guacamole and chips',cu:'Party',t:10,sv:6,meal:['lunch'],kid:1,party:1,taste:9,kcal:290,p:4,c:26,f:20,d:{veg:1,vegan:1,gf:1,df:1,nf:1,ef:1},al:[],
+ ing:[['avocado','avocados',4,'ea'],['\\blimes?\\b','limes',2,'ea'],['^(?!.*(can|crushed|diced|sauce|paste|marinara)).*tomato','tomato',1,'ea'],['onion','onion',0.5,'ea'],['cilantro','cilantro',0.5,'bunch'],['tortilla chip|chips','tortilla chips',12,'oz'],['green chil','green chili',1,'ea',1]],
+ st:['Mash avocados with lime juice and salt.','Fold in finely chopped tomato, onion, cilantro and chili.','Serve right away with chips.']},
+{id:'biryani',n:'Vegetable biryani',cu:'Indian',t:60,sv:6,meal:['dinner'],kid:1,party:1,taste:10,kcal:470,p:11,c:72,f:15,d:{veg:1,gf:1,nf:1,ef:1},al:['dairy'],prep:'Soak the basmati rice and chop vegetables for biryani',
+ ing:[['basmati|\\brice\\b','basmati rice',1.1,'lb'],['carrot','carrots',0.5,'lb'],['green bean','green beans',6,'oz'],['potato','potatoes',1,'lb'],['onion','onions',2,'ea'],['yogurt','yogurt',8,'oz'],['ghee','ghee',2,'oz',1],['\\bmint\\b','mint',0.5,'bunch',1],['spice|masala','biryani masala',1,'jar',1]],
+ st:['Soak rice 30 minutes, then parboil until 70% cooked.','Fry onions until deep brown; cook vegetables with yogurt and masala.','Layer vegetables and rice, dot with ghee and mint, cover tightly and steam 20 minutes.']}
+];
+R.forEach(r=>{r.ing=r.ing.map(([k,l,q,u,o])=>({re:new RegExp(k,'i'),l,q,u,o:!!o}));});
+
+// ====== helpers ======
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseY=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const daysLeft=exp=>Math.round((parseY(exp)-today())/864e5);
+const fmtDate=s=>parseY(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const fq=q=>{q=Number(q)||0;const r=q>=10?Math.round(q):Math.round(q*100)/100;return String(r)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const conv=(q,from,to,dens=200)=>{if(from===to)return q;const a=UF[from],b=UF[to];if(!a||!b)return null;if(a[0]===b[0])return q*a[1]/b[1];
+ // mass <-> volume with a rough density (grams per cup)
+ const g=a[0]==='m'?q*a[1]:q*a[1]/236.6*dens;return b[0]==='m'?g/b[1]:g/dens*236.6/b[1]};
+function guess(name){const n=String(name||'').trim();if(!n)return null;const k=KB.find(x=>x.re.test(n));const costco=/kirkland|\bks\b|costco/i.test(n);
+ if(!k)return{n,c:costco?'Costco Bulk':'Pantry Staples',d:costco?90:30,u:'ea',q:1,known:false};
+ return{n:k.n,c:(costco&&k.d>=30)?'Costco Bulk':k.c,d:k.d,u:k.u,q:k.q,known:true}}
+function step(u){return({lb:.5,oz:2,cup:.5,gal:.25,qt:.25,tbsp:1,tsp:1,kg:.25,g:50,ml:50,l:.25})[u]||1}
+
+// ====== state ======
+const DEF_PROFILES={A:{name:'Vidya',kcal:2300,p:140,c:260,f:75,diets:[],allergies:''},B:{name:'Nikhitha',kcal:1800,p:100,c:200,f:60,diets:[],allergies:''},F:{name:'Family',kcal:2000,p:110,c:230,f:70,diets:[],allergies:'',kid:true}};
+const S={pantry:[],profiles:JSON.parse(JSON.stringify(DEF_PROFILES)),plan:{},log:[],party:{guests:12,diets:[],menu:null,checks:{}},processed:{}};
+let P={active:'A',mode:'taste',tab:'pantry',cat:'All',mealF:'any',calId:'',calName:''};
+try{Object.assign(P,JSON.parse(localStorage.getItem('pp-prefs')||'{}'))}catch(e){}
+const saveP=()=>{try{localStorage.setItem('pp-prefs',JSON.stringify(P))}catch(e){}};
+let mode='local',db=null,mcp=null,sample=null,downloads=null,readOnly=false;
+
+function seedPantry(){const t=today();const it=(n,c,q,u,dd)=>({id:uid(),name:n,cat:c,qty:q,unit:u,added:ymd(t),exp:ymd(addDays(t,dd)),src:'sample'});
+ return[it('Baby spinach','Produce',10,'oz',1),it('Strawberries','Produce',16,'oz',2),it('Avocados','Produce',4,'ea',2),it('Cilantro','Produce',1,'bunch',3),it('Broccoli','Produce',16,'oz',3),it('Mushrooms','Produce',8,'oz',1),it('Bananas','Produce',5,'ea',4),it('Tomatoes','Produce',5,'ea',5),it('Bell peppers','Produce',3,'ea',6),it('Cucumbers','Produce',2,'ea',6),it('Onions','Produce',6,'ea',25),it('Garlic','Produce',20,'clove',50),it('Ginger','Produce',4,'oz',18),it('Green chilies','Produce',8,'ea',9),it('Lemons','Produce',4,'ea',18),it('Carrots','Produce',2,'lb',19),it('Potatoes','Produce',3,'lb',24),
+ it('Milk','Dairy & Eggs',1,'gal',5),it('Greek yogurt','Dairy & Eggs',32,'oz',9),it('Paneer','Dairy & Eggs',14,'oz',6),it('Shredded cheddar','Dairy & Eggs',16,'oz',20),it('Heavy cream','Dairy & Eggs',2,'cup',7),it('Butter','Dairy & Eggs',16,'oz',50),it('Parmesan','Dairy & Eggs',6,'oz',40),
+ it('Chicken breast','Proteins',1.5,'lb',1),it('Salmon fillets','Proteins',1,'lb',2),it('Extra-firm tofu','Proteins',14,'oz',15),it('Ground turkey','Proteins',1,'lb',3),
+ it('Chickpeas (canned)','Pantry Staples',3,'can',700),it('Red lentils (masoor dal)','Pantry Staples',4,'cup',300),it('Quinoa','Pantry Staples',3,'cup',300),it('Spaghetti','Pantry Staples',16,'oz',330),it('Penne','Pantry Staples',16,'oz',330),it('Marinara sauce','Pantry Staples',24,'oz',300),it('Canned crushed tomatoes','Pantry Staples',2,'can',600),it('Soy sauce','Pantry Staples',30,'tbsp',600),it('Honey','Pantry Staples',20,'tbsp',700),it('Rolled oats','Pantry Staples',6,'cup',250),it('All-purpose flour','Pantry Staples',8,'cup',150),it('Flour tortillas','Pantry Staples',10,'ea',10),it('Spices: garam masala, cumin, turmeric','Pantry Staples',1,'jar',300),it('Olive oil','Pantry Staples',3,'cup',300),it('Coconut milk','Pantry Staples',2,'can',600),it('Sandwich bread','Pantry Staples',1,'ea',5),it('Tortilla chips','Pantry Staples',12,'oz',40),
+ it('Kirkland basmati rice','Costco Bulk',20,'lb',360),it('Kirkland eggs','Costco Bulk',24,'ea',21),it('Kirkland frozen mixed berries','Costco Bulk',4,'lb',170),it('Kirkland frozen chicken breast','Costco Bulk',6,'lb',150),it('Kirkland almonds','Costco Bulk',48,'oz',150),it('Kirkland ghee','Costco Bulk',32,'oz',170),it('Costco rotisserie chicken','Costco Bulk',2.5,'lb',3)]}
+
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem('pp-data')||'null');if(s&&Array.isArray(s.pantry)){Object.assign(S,s);S.profiles=Object.assign(JSON.parse(JSON.stringify(DEF_PROFILES)),s.profiles||{});return}}catch(e){}
+ S.pantry=seedPantry();saveLocal()}
+function saveLocal(){if(mode!=='local')return;try{localStorage.setItem('pp-data',JSON.stringify(S))}catch(e){}}
+
+// ====== persistence (local or shared) ======
+async function dbw(fn){if(readOnly){toast('You can look but not change this shared pantry. Ask the owner to make you an Editor.');return false}
+ try{await fn();return true}catch(e){if(e&&e.code==='invalid_argument'){readOnly=true;toast('This shared pantry is view-only for you. Ask the owner to make you an Editor.')}else if(e&&e.code==='quota_exceeded'){toast('The shared pantry is full. Remove old meal-log entries in settings.')}else toast('Could not save that change just now. Try again.');return false}}
+const clean=o=>JSON.parse(JSON.stringify(o));
+const St={
+ putItem(it){const i=S.pantry.findIndex(x=>x.id===it.id);if(i<0)S.pantry.push(it);else S.pantry[i]=it;if(mode==='shared'){const d=clean(it);delete d.id;dbw(()=>db.doc('pantry/'+it.id).set(d))}else saveLocal()},
+ delItem(id){S.pantry=S.pantry.filter(x=>x.id!==id);if(mode==='shared')dbw(()=>db.doc('pantry/'+id).delete());else saveLocal()},
+ profiles(){if(mode==='shared')dbw(()=>db.doc('app/profiles').set(clean(S.profiles)));else saveLocal()},
+ planDay(date){const d=S.plan[date];if(mode==='shared'){if(!d||isEmptyDay(d))dbw(()=>db.doc('plan/'+date).delete());else dbw(()=>db.doc('plan/'+date).set(clean(d)))}else saveLocal()},
+ log(e){S.log.unshift(e);if(mode==='shared'){const d=clean(e);delete d.id;dbw(()=>db.doc('log/'+e.id).set(d))}else{S.log=S.log.slice(0,400);saveLocal()}},
+ unlog(id){S.log=S.log.filter(x=>x.id!==id);if(mode==='shared')dbw(()=>db.doc('log/'+id).delete());else saveLocal()},
+ party(){if(mode==='shared')dbw(()=>db.doc('app/party').set(clean(S.party)));else saveLocal()},
+ processed(){if(mode==='shared')dbw(()=>db.doc('app/processed').set(clean(S.processed)));else saveLocal()}
+};
+const isEmptyDay=d=>!d.b&&!d.l&&!d.d&&!(d.prep||[]).length&&!d.ev;
+
+// ====== matching & ranking ======
+function avail(ing){let tot=0,unk=false;const items=S.pantry.filter(x=>ing.re.test(x.name)&&x.qty>0);
+ for(const x of items){const c=conv(x.qty,x.unit,ing.u);if(c==null)unk=true;else tot+=c}
+ return{has:items.length>0,amt:tot,unk,items}}
+function expiringUsed(r){const out=[];for(const g of r.ing){if(g.o)continue;for(const x of S.pantry){if(g.re.test(x.name)&&x.qty>0){const dl=daysLeft(x.exp);if(dl<=3&&!out.find(o=>o.name===x.name))out.push({name:x.name,dl})}}}return out}
+function profileRules(pk){const pr=S.profiles[pk];if(pk!=='F')return{diets:pr.diets||[],allergies:pr.allergies||''};
+ // Family view must suit everyone
+ const all=['A','B','F'].map(k=>S.profiles[k]);return{diets:[...new Set(all.flatMap(x=>x.diets||[]))],allergies:all.map(x=>x.allergies).filter(Boolean).join(',')}}
+function fits(r,diets,allergies){for(const dk of diets){const m=DIETS.find(x=>x[0]===dk);if(m&&!r.d[m[2]])return false}
+ const al=String(allergies||'').toLowerCase().split(/[,;]+/).map(s=>s.trim()).filter(Boolean);
+ for(const a of al){if(r.al.some(x=>x.includes(a)||a.includes(x)))return false;if(r.ing.some(g=>g.l.toLowerCase().includes(a)))return false;if(/peanut|almond|cashew|tree nut|nut/.test(a)&&!r.d.nf)return false;if(/milk|lactose/.test(a)&&!r.d.df)return false;if(/wheat|gluten/.test(a)&&!r.d.gf)return false}
+ return true}
+function scoreRecipe(r,{scale=1,pk=P.active,md=P.mode,party=false}={}){
+ const req=r.ing.filter(g=>!g.o);let have=0;const missing=[];
+ for(const g of req){const need=g.q*scale;const a=avail(g);if(a.has&&(a.unk||a.amt>=need*0.98))have+=1;else if(a.has){have+=a.amt/need;missing.push({l:g.l,q:need-a.amt,u:g.u,part:true})}else missing.push({l:g.l,q:need,u:g.u})}
+ const match=req.length?have/req.length:1;
+ const exp=expiringUsed(r);const expB=Math.min(20,exp.reduce((s,e)=>s+(e.dl<=1?10:6),0));
+ const pr=S.profiles[pk];const mealT=pr.kcal/3,pT=pr.p/3;
+ const kS=Math.max(0,100-Math.abs(r.kcal-mealT)/mealT*120);const pS=Math.min(100,r.p/pT*100);const dS=Math.min(100,(r.p*4/r.kcal)/(pr.p*4/pr.kcal)*100);const fS=r.f>pr.f/3*1.25?-10:0;
+ const fit=Math.max(0,Math.min(100,.35*kS+.25*pS+.4*dS+fS));
+ let taste=r.taste*10;if(pk==='F'&&pr.kid&&r.kid)taste+=10;if(party&&r.party)taste+=8;
+ const total=md==='taste'?.6*Math.min(100,taste)+.25*match*100+.05*fit+expB:.65*fit+.25*match*100+.05*Math.min(100,taste)+expB;
+ return{r,match,missing,exp,fit:Math.round(fit),taste,score:Math.min(100,Math.round(total))}}
+
+// ====== UI basics ======
+let toastT;function toast(msg,undo){const t=$('#toast');t.innerHTML='<span></span>'+(undo?'<button type="button">Undo</button>':'');t.firstChild.textContent=msg;t.classList.remove('hide');clearTimeout(toastT);
+ if(undo)t.querySelector('button').onclick=()=>{undo();t.classList.add('hide')};toastT=setTimeout(()=>t.classList.add('hide'),undo?7000:4000)}
+function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').classList.remove('hide');const f=$('#sheetIn').querySelector('input,select,button');f&&f.focus()}
+function closeSheet(){$('#sheet').classList.add('hide');$('#sheetIn').innerHTML=''}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+function setTab(t){P.tab=t;saveP();document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));render();window.scrollTo(0,0)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+
+function renderHeader(){$('#profBar').innerHTML=['A','B','F'].map(k=>`<button data-act="prof" data-v="${k}" aria-pressed="${P.active===k}">${esc(S.profiles[k].name)}</button>`).join('');
+ $('#mTaste').setAttribute('aria-pressed',P.mode==='taste');$('#mMacros').setAttribute('aria-pressed',P.mode==='macros');
+ $('#syncBadge').textContent=mode==='shared'?(readOnly?'Shared · view only':'Shared · synced'):(syncMsg||'This device')}
+let syncMsg='';
+
+// ====== PANTRY ======
+const pillFor=dl=>dl<0?`<span class="pill red">Expired ${-dl}d ago</span>`:dl===0?'<span class="pill red">Today</span>':dl<=3?`<span class="pill red">${dl} day${dl>1?'s':''}</span>`:dl<=7?`<span class="pill amb">${dl} days</span>`:dl>365?'<span class="pill">1 yr+</span>':dl>60?`<span class="pill">${Math.round(dl/30)} mo</span>`:`<span class="pill">${dl} days</span>`;
+function renderPantry(){
+ const soon=S.pantry.filter(x=>daysLeft(x.exp)<=3).sort((a,b)=>daysLeft(a.exp)-daysLeft(b.exp));
+ $('#soon').innerHTML=soon.length?`<div class="soon"><div class="row between"><h2>Use soon</h2><span>${soon.length} item${soon.length>1?'s':''} in the next 3 days</span></div>
+  <div class="list">${soon.map(x=>{const dl=daysLeft(x.exp);return`<div class="it"><b>${esc(x.name)}</b><span class="d">${esc(fq(x.qty))} ${esc(x.unit)} · ${dl<0?'expired':dl===0?'use today':dl===1?'use by tomorrow':'use within '+dl+' days'}</span>
+   <button data-act="cookWith" data-id="${esc(x.id)}">Find a recipe</button><button class="o" data-act="consume" data-id="${esc(x.id)}">Used it up</button></div>`}).join('')}</div></div>`
+  :`<div class="soon ok"><h2>Nothing expiring</h2><p style="margin:4px 0 0">No items need using in the next 3 days.</p></div>`;
+ const counts={};S.pantry.forEach(x=>counts[x.cat]=(counts[x.cat]||0)+1);
+ $('#catChips').innerHTML=['All',...CATS].map(c=>`<button class="chip" data-act="cat" data-v="${esc(c)}" aria-pressed="${P.cat===c}">${esc(c)}${c==='All'?' '+S.pantry.length:counts[c]?' '+counts[c]:''}</button>`).join('');
+ const q=($('#pSearch').value||'').toLowerCase();
+ const list=S.pantry.filter(x=>(P.cat==='All'||x.cat===P.cat)&&(!q||x.name.toLowerCase().includes(q)));
+ $('#pantryList').innerHTML=CATS.filter(c=>list.some(x=>x.cat===c)).map(c=>`<div class="cat"><h3>${esc(c)} <span class="muted small">${list.filter(x=>x.cat===c).length}</span></h3>
+  ${list.filter(x=>x.cat===c).sort((a,b)=>daysLeft(a.exp)-daysLeft(b.exp)).map(x=>`<div class="item"><button class="nm" data-act="edit" data-id="${esc(x.id)}">${esc(x.name)}<small>${pillFor(daysLeft(x.exp))} until ${esc(fmtDate(x.exp))}</small></button>
+   <div class="qty"><button aria-label="Less ${esc(x.name)}" data-act="dec" data-id="${esc(x.id)}">−</button><span>${esc(fq(x.qty))} ${esc(x.unit)}</span><button aria-label="More ${esc(x.name)}" data-act="inc" data-id="${esc(x.id)}">+</button></div>
+   <button class="done" data-act="consume" data-id="${esc(x.id)}">Consumed</button></div>`).join('')}</div>`).join('')||'<p class="muted">Nothing here yet. Use Quick add above or bring in a receipt.</p>';
+ $('#qaList').innerHTML=[...new Set(KB.map(k=>k.n))].map(n=>`<option value="${esc(n)}">`).join('');
+}
+function qaHint(){const g=guess($('#qaName').value);if(!g){$('#qaHint').textContent='';return}
+ if(!qaTouched.cat)$('#qaCat').value=g.c;if(!qaTouched.unit)$('#qaUnit').value=g.u;if(!qaTouched.qty)$('#qaQty').placeholder=fq(g.q);
+ $('#qaHint').textContent=(g.known?'':'New to me, so I guessed. ')+$('#qaCat').value+' · keeps about '+(g.d>=365?Math.round(g.d/365)+' year':g.d+' day')+(g.d>1&&g.d<365?'s':g.d>=730?'s':'')+' · until '+fmtDate(ymd(addDays(today(),g.d)))}
+const qaTouched={};
+$('#qaUnit').innerHTML=UNITS.map(u=>`<option>${u}</option>`).join('');$('#qaCat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+$('#qaName').addEventListener('input',qaHint);
+['cat','unit','qty'].forEach(k=>$('#qa'+k[0].toUpperCase()+k.slice(1)).addEventListener('change',()=>{qaTouched[k]=1;qaHint()}));
+$('#qaForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#qaName').value.trim();if(!name)return;const g=guess(name);
+ const qty=Number($('#qaQty').value)||g.q;const it={id:uid(),name:name[0].toUpperCase()+name.slice(1),cat:$('#qaCat').value,qty,unit:$('#qaUnit').value,added:ymd(today()),exp:ymd(addDays(today(),g.d)),src:'quick'};
+ St.putItem(it);$('#qaName').value='';$('#qaQty').value='';for(const k in qaTouched)delete qaTouched[k];$('#qaHint').textContent='';render();toast('Added '+it.name+', good until '+fmtDate(it.exp),()=>{St.delItem(it.id);render()})});
+$('#pSearch').addEventListener('input',renderPantry);
+
+function editSheet(id){const x=S.pantry.find(i=>i.id===id);if(!x)return;
+ sheet(`<h2>Edit item</h2><form id="edForm" class="grid">
+ <label class="f">Name<input type="text" id="edName" value="${esc(x.name)}"></label>
+ <div class="row" style="flex-wrap:nowrap"><label class="f" style="flex:1">Quantity<input type="number" step="any" id="edQty" value="${esc(x.qty)}"></label><label class="f" style="flex:1">Unit<select id="edUnit">${UNITS.map(u=>`<option ${u===x.unit?'selected':''}>${u}</option>`).join('')}</select></label></div>
+ <label class="f">Category<select id="edCat">${CATS.map(c=>`<option ${c===x.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+ <label class="f">Use by<input type="date" id="edExp" value="${esc(x.exp)}"></label>
+ <div class="row"><button class="btn" type="submit">Save</button><button class="btn alt" type="button" data-act="close">Cancel</button><button class="btn alt" type="button" data-act="consume" data-id="${esc(x.id)}">Remove</button></div></form>`);
+ $('#edForm').addEventListener('submit',e=>{e.preventDefault();St.putItem({...x,name:$('#edName').value.trim()||x.name,qty:Number($('#edQty').value)||0,unit:$('#edUnit').value,cat:$('#edCat').value,exp:$('#edExp').value||x.exp});closeSheet();render()})}
+
+// ====== IMPORT ======
+const ABBR=[[/\bKS\b/g,'Kirkland'],[/\bORG\b/g,'organic'],[/\bCHKN\b|\bCHK\b/g,'chicken'],[/\bBRST\b/g,'breast'],[/\bBNLS\b/g,'boneless'],[/\bSKNLS\b/g,'skinless'],[/\bGRND\b/g,'ground'],[/\bTRKY\b/g,'turkey'],[/\bSTRWBRY\b|\bSTRAWB\b/g,'strawberries'],[/\bBLUEBRY\b|\bBLBRY\b/g,'blueberries'],[/\bSPNCH\b/g,'spinach'],[/\bMLK\b/g,'milk'],[/\bYGRT\b|\bYOG\b/g,'yogurt'],[/\bGRK\b/g,'greek'],[/\bCHS\b/g,'cheese'],[/\bMOZZ\b/g,'mozzarella'],[/\bPARM\b/g,'parmesan'],[/\bSHRP\b/g,'shrimp'],[/\bSLMN\b/g,'salmon'],[/\bBSMTI\b|\bBASM\b/g,'basmati'],[/\bEVOO\b/g,'olive oil'],[/\bPB\b/g,'peanut butter'],[/\bBRCLI\b|\bBROC\b/g,'broccoli'],[/\bCRTS\b/g,'carrots'],[/\bMUSHRM\b|\bMSHRM\b/g,'mushrooms'],[/\bHVY CRM\b/g,'heavy cream'],[/\bTORT\b/g,'tortillas'],[/\bAVOC\b|\bAVO\b/g,'avocados'],[/\bBANAN\b/g,'bananas'],[/\bTOM\b|\bTOMS\b/g,'tomatoes'],[/\bPOT\b/g,'potatoes'],[/\bFRZ\b|\bFZN\b/g,'frozen'],[/\bVEG\b/g,'vegetable']];
+const SKIP=/sub ?total|\btotal\b|\btax\b|visa|mastercard|amex|debit|credit|change due|balance|member|thank|approved|auth|instant sav|coupon|discount|items sold|\bcash\b|\btip\b|\bfees?\b|\border\b|www\.|http|receipt|cashier|register|terminal|\bdate\b|time|phone|address|whse|warehouse|wholesale|savings|refund|bottle dep|crv/i;
+function cleanLine(raw){let s=raw.replace(/\t/g,' ').trim();if(!s||!/[a-z]{3}/i.test(s)||SKIP.test(s))return null;
+ let qty=null;let m=s.match(/^(\d+)\s*(?:@|x)\s*\$?\d/i);if(m){qty=+m[1];s=s.replace(/^\d+\s*(?:@|x)\s*\$?[\d.]+\s*/i,'')}
+ m=s.match(/\b(?:qty|quantity)[:\s]*(\d+)/i);if(m){qty=+m[1];s=s.replace(m[0],'')}
+ s=s.replace(/\$?-?\d+\.\d{2}\s*[A-Z]{0,2}\s*$/,'').replace(/^\s*[A-Z]?\s*\d{4,}\s+/,'').replace(/^\s*\d+\s+(?=[A-Za-z])/,m=>{if(qty==null){const n=+m.trim();if(n<20)qty=n}return''}).replace(/\s{2,}/g,' ').trim();
+ for(const [re,v] of ABBR)s=s.replace(re,v);
+ if(!/[a-z]{3}/i.test(s)||s.length<3)return null;
+ const size=s.match(/(\d+(?:\.\d+)?)\s*(lb|lbs|oz|gal|ct|kg|g)\b/i);
+ const nm=s.replace(/\b\d+(?:\.\d+)?\s*(?:lbs?|oz|gal|ct|kg|g|pk|pack|count)\b/gi,'').replace(/\s+/g,' ').trim()||s;
+ return{name:nm.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()),qty,size}}
+function toCandidate(name,qty,unit,cat,costco,src){const g=guess(name);
+ let u=unit||g.u,q=qty||g.q;const c=costco&&g.d>=30?'Costco Bulk':(cat&&CATS.includes(cat)&&!g.known?cat:g.c);
+ return{name,cat:c,qty:Number(q)||1,unit:UNITS.includes(u)?u:'ea',days:g.d,ok:g.known||!!cat,src}}
+function parseLocal(text,costco){const out=[];for(const line of text.split(/\n/)){const c=cleanLine(line);if(!c)continue;
+ let q=c.qty,u=null;if(c.size){const n=+c.size[1],uu=c.size[2].toLowerCase();if(uu==='ct'){q=(q||1)*n;u='ea'}else{q=(q||1)*n;u=uu==='lbs'?'lb':uu}}
+ const cand=toCandidate(c.name,q,u,null,costco,'paste');out.push(cand)}return out}
+let REV=[];
+function showReview(list,from){REV=list.map(x=>({...x,id:uid()}));const el=$('#review');el.style.display='block';
+ if(!REV.length){el.innerHTML=`<h3>Nothing found</h3><p class="small muted">I couldn't find grocery lines in ${esc(from)}. Try "Read with Claude", or add items with Quick add.</p>`;return}
+ el.innerHTML=`<div class="row between"><h3>Check ${REV.length} item${REV.length>1?'s':''} from ${esc(from)}</h3><span class="note">Shelf life is estimated; change any day count</span></div>
+ <table class="rev"><thead><tr><th></th><th>Item</th><th>Qty</th><th>Unit</th><th>Category</th><th>Keeps (days)</th></tr></thead><tbody>
+ ${REV.map(x=>`<tr data-id="${x.id}"><td><input type="checkbox" class="rk" ${x.ok?'checked':''} aria-label="Add ${esc(x.name)}"></td><td><input type="text" class="rn" value="${esc(x.name)}" aria-label="Name"></td><td><input type="number" step="any" class="rq" value="${esc(fq(x.qty))}" aria-label="Quantity"></td><td><select class="ru" aria-label="Unit">${UNITS.map(u=>`<option ${u===x.unit?'selected':''}>${u}</option>`).join('')}</select></td><td class="c"><select class="rc2" aria-label="Category">${CATS.map(c=>`<option ${c===x.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></td><td class="dd"><input type="number" class="rd" value="${esc(x.days)}" aria-label="Days it keeps"> <span class="small muted">days</span></td></tr>`).join('')}
+ </tbody></table><p class="small muted">Unticked rows are ones I didn't recognise as food.</p>
+ <div class="row"><button class="btn hot" data-act="revAdd">Add ticked items to pantry</button><button class="btn alt" data-act="revClear">Discard</button></div>`;
+ el.scrollIntoView({behavior:'smooth',block:'start'})}
+function reviewAdd(){const rows=[...document.querySelectorAll('#review tr[data-id]')];let n=0;const added=[];
+ for(const tr of rows){if(!tr.querySelector('.rk').checked)continue;const name=tr.querySelector('.rn').value.trim();if(!name)continue;const days=Number(tr.querySelector('.rd').value)||7;
+  const it={id:uid(),name,cat:tr.querySelector('.rc2').value,qty:Number(tr.querySelector('.rq').value)||1,unit:tr.querySelector('.ru').value,added:ymd(today()),exp:ymd(addDays(today(),days)),src:'receipt'};St.putItem(it);added.push(it.id);n++}
+ if(REVSRC){for(const id of REVSRC)S.processed[id]=ymd(today());St.processed();REVSRC=null}
+ $('#review').style.display='none';$('#review').innerHTML='';render();toast(`Added ${n} item${n===1?'':'s'} to the pantry`,()=>{added.forEach(id=>St.delItem(id));render()})}
+let REVSRC=null;
+const CLAUDE_PROMPT=`You read grocery receipts and grocery order emails. List only food and kitchen grocery items that were bought (skip fees, taxes, totals, payment lines, discounts, non-food items, and items marked as refunded or out of stock).
+Expand store abbreviations into plain English (KS = Kirkland Signature, ORG = organic, BNLS = boneless).
+Return JSON only: an array of objects {"name": string, "qty": number, "unit": one of "ea","lb","oz","gal","qt","cup","can","bunch","pack","kg","g", "category": one of "Produce","Dairy & Eggs","Proteins","Pantry Staples","Costco Bulk"}.
+Use the package size for qty and unit where shown (for example 2 lb, 32 oz, 24 ct = 24 ea). If unclear use qty 1, unit "ea".`;
+async function claudeExtract(text,images){if(!sample)throw new Error('none');
+ const v=await sample.json(CLAUDE_PROMPT+(text?'\n\nReceipt or email text:\n'+text.slice(0,15000):'\n\nThe receipt is in the attached image.'),images?{images,modelTier:'default'}:{modelTier:'default'});
+ const arr=Array.isArray(v)?v:(v&&Array.isArray(v.items)?v.items:[]);
+ return arr.filter(x=>x&&x.name).map(x=>toCandidate(String(x.name).slice(0,80),Number(x.qty)||null,String(x.unit||'').toLowerCase(),String(x.category||''),/costco|kirkland/i.test(text||'')||$('#pasteCostco').checked,'claude'))}
+async function onPhotos(files){if(!files||!files.length)return;const out=$('#phOut');
+ if(!sample){out.textContent='Claude reading isn\'t available in this view (open the app inside Claude while signed in). You can still paste the receipt text.';return}
+ try{const lim=await sample.limits();if(!lim.images){out.textContent='Photo reading isn\'t switched on for this view. Paste the text instead.';return}}catch(e){}
+ out.textContent='Reading '+files.length+' photo'+(files.length>1?'s':'')+'…';let all=[];
+ for(const f of files){try{all=all.concat(await claudeExtract('',[f]))}catch(e){out.textContent=e&&e.code==='not_granted'?'Allow Claude to read the photo when asked, then try again.':e&&e.code==='rate_limited'?'Claude is busy for a moment. Try again in a minute.':'I couldn\'t read that photo. Try a sharper, flatter shot.';if(!all.length)return}}
+ out.textContent='';REVSRC=null;showReview(all,'your photo'+(files.length>1?'s':''))}
+$('#camIn').addEventListener('change',e=>{onPhotos([...e.target.files]);e.target.value=''});
+$('#picIn').addEventListener('change',e=>{onPhotos([...e.target.files]);e.target.value=''});
+
+// Gmail (live through the viewer's own Claude connector)
+const GM_Q='newer_than:45d ({from:wholefoodsmarket.com from:instacart.com from:orders.costco.com} OR (from:amazon.com ("Amazon Fresh" OR "Whole Foods")))';
+let GM=[];
+async function gmailScan(){const out=$('#gmOut');if(!mcp){out.innerHTML='<p class="small">Gmail scanning works when the app is opened inside Claude with your Gmail connected (Settings → Connectors). It isn\'t reachable in this view.</p>';return}
+ out.innerHTML='<p class="small muted">Searching your Gmail…</p>';
+ try{const res=await mcp.callTool('Gmail','search_threads',{query:GM_Q,pageSize:20});const th=(res.payload&&res.payload.threads)||[];
+  GM=th.map(t=>{const m=(t.messages||[])[0]||{};return{id:String(t.id||''),subject:String(m.subject||'(no subject)'),from:String((m.addressDisplayNames&&m.addressDisplayNames[0]&&m.addressDisplayNames[0].displayName)||m.sender||''),date:String(m.date||'').slice(0,10)}}).filter(t=>t.id);
+  if(!GM.length){out.innerHTML='<p class="small">No grocery order emails in the last 45 days.</p>';return}
+  out.innerHTML=`<p class="small muted">Pick the orders to read. Already-imported ones are marked.</p>${GM.map(t=>`<label><input type="checkbox" value="${esc(t.id)}" ${S.processed[t.id]?'':'checked'}><span><b>${esc(t.subject)}</b><br><span class="muted">${esc(t.from)} · ${esc(t.date)}${S.processed[t.id]?' · imported '+esc(S.processed[t.id]):''}</span></span></label>`).join('')}<button class="btn hot" style="margin-top:10px" data-act="gmailRead">Read selected</button>`;
+ }catch(e){out.innerHTML='<p class="small">'+esc(mcpMsg(e,'Gmail'))+'</p>'}}
+function mcpMsg(e,name){const c=e&&e.code;return c==='server_not_connected'||c==='server_not_found'?name+' isn\'t connected to your Claude account. Connect it under Settings → Connectors, then try again.':c==='needs_reauth'?'Your '+name+' connection needs signing in again in Claude settings.':c==='consent_required'||c==='not_granted'?'Allow this app to use '+name+' when Claude asks, then try again.':c==='rate_limited'?name+' is busy. Try again in a minute.':'Something went wrong reaching '+name+'. Try again.'}
+async function gmailRead(){const ids=[...document.querySelectorAll('#gmOut input:checked')].map(i=>i.value);if(!ids.length)return;const out=$('#gmOut');let all=[];const done=[];
+ for(const [i,id] of ids.entries()){out.insertAdjacentHTML('beforeend',`<p class="small muted gmp">Reading ${i+1} of ${ids.length}…</p>`);
+  try{const res=await mcp.callTool('Gmail','get_thread',{threadId:id,messageFormat:'PLAIN_TEXT'});const msgs=(res.payload&&res.payload.messages)||[];
+   const text=msgs.map(m=>String(m.subject||'')+'\n'+String(m.plaintextBody||m.snippet||'')).join('\n\n').slice(0,15000);
+   const isCostco=/costco/i.test(text);let items=[];
+   if(sample){try{items=await claudeExtract(text)}catch(e){items=parseLocal(text,isCostco)}}else items=parseLocal(text,isCostco);
+   all=all.concat(items);done.push(id)}catch(e){out.insertAdjacentHTML('beforeend','<p class="small">'+esc(mcpMsg(e,'Gmail'))+'</p>')}}
+ document.querySelectorAll('.gmp').forEach(p=>p.remove());REVSRC=done;showReview(all,done.length+' email'+(done.length===1?'':'s'))}
+
+// ====== MEALS ======
+function todayTotals(pk){const d=ymd(today());const L=S.log.filter(x=>x.date===d&&x.pk===pk);return L.reduce((a,x)=>({kcal:a.kcal+x.kcal,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f,n:a.n+1}),{kcal:0,p:0,c:0,f:0,n:0})}
+function renderMeals(){
+ const pk=P.active,pr=S.profiles[pk];
+ const people=pk==='F'?['A','B']:[pk];
+ $('#todayCard').innerHTML=`<div class="row between"><h3>Today${pk==='F'?' for the family':' for '+esc(pr.name)}</h3><span class="note">${P.mode==='taste'?'Ranking: taste first':'Ranking: macros first'}</span></div>
+ <div class="grid" style="margin-top:8px">${people.map(k=>{const t=todayTotals(k),p=S.profiles[k];const b=(v,m,l,u)=>`<div class="m"><span>${l} <b>${Math.round(v)}</b> / ${m}${u}</span><div class="bar ${v>m?'over':''}"><i style="width:${Math.min(100,v/m*100)}%"></i></div></div>`;
+  return`<div>${people.length>1?`<b class="small">${esc(p.name)}</b>`:''}<div class="tdy">${b(t.kcal,p.kcal,'Calories','')}${b(t.p,p.p,'Protein','g')}${b(t.c,p.c,'Carbs','g')}${b(t.f,p.f,'Fat','g')}</div></div>`}).join('')}</div>
+ ${S.log.filter(x=>x.date===ymd(today())&&people.includes(x.pk)).length?`<p class="small muted" style="margin:8px 0 0">Logged today: ${S.log.filter(x=>x.date===ymd(today())&&people.includes(x.pk)).map(x=>esc(x.name)+' ('+esc(S.profiles[x.pk].name)+')').join(', ')}</p>`:''}`;
+ $('#mealsTitle').textContent='Suggested for '+pr.name;
+ const F=[['any','All meals'],['breakfast','Breakfast'],['dinner','Lunch & dinner'],['kid','Kid-friendly'],['exp','Uses expiring food'],['ready','Ready now']];
+ $('#mealChips').innerHTML=F.map(([k,l])=>`<button class="chip" data-act="mealF" data-v="${k}" aria-pressed="${P.mealF===k}">${l}</button>`).join('')+(withItem?`<button class="chip" data-act="clearWith" aria-pressed="true">Using ${esc(withItem)} ✕</button>`:'');
+ const rules=profileRules(pk);const q=($('#rSearch').value||'').toLowerCase();
+ let hidden=0;let list=R.filter(r=>{if(!fits(r,rules.diets,rules.allergies)){hidden++;return false}return true}).map(r=>scoreRecipe(r));
+ list=list.filter(s=>{const r=s.r;if(q&&!(r.n+' '+r.cu).toLowerCase().includes(q))return false;
+  if(P.mealF==='breakfast'&&!r.meal.includes('breakfast'))return false;if(P.mealF==='dinner'&&!r.meal.some(m=>m==='lunch'||m==='dinner'))return false;
+  if(P.mealF==='kid'&&!r.kid)return false;if(P.mealF==='exp'&&!s.exp.length)return false;if(P.mealF==='ready'&&s.missing.length)return false;
+  if(withItem&&!r.ing.some(g=>g.re.test(withItem)))return false;return true}).sort((a,b)=>b.score-a.score);
+ $('#hiddenNote').textContent=hidden?`${hidden} recipe${hidden>1?'s are':' is'} hidden because ${hidden>1?'they don\'t':'it doesn\'t'} fit ${pk==='F'?'everyone\'s':esc(pr.name)+'\'s'} dietary settings.`:'';
+ $('#recipeList').innerHTML=list.map(s=>recipeCard(s)).join('')||'<p class="muted">No recipes match these filters.</p>'}
+let withItem='';
+function recipeCard(s,opt={}){const r=s.r,sc=opt.scale||1;
+ const ingHtml=r.ing.map(g=>{const a=avail(g);const need=g.q*sc;const ok=a.has&&(a.unk||a.amt>=need*0.98);return`<li class="${g.o?'':ok?'have':'no'}">${esc(fq(need))} ${esc(g.u)} ${esc(g.l)}${g.o?' (optional)':''}${!g.o&&!ok?(a.has?' · short':' · missing'):''}</li>`}).join('');
+ return`<article class="rc"><div class="top"><div><h3>${esc(r.n)}</h3><div class="small muted">${esc(r.cu)} · ${r.t} min · ${opt.servings?esc(opt.servings)+' servings (scaled ×'+fq(sc)+')':r.sv+' servings'}${r.kid?' · kid-friendly':''}</div></div>
+ <div class="score" title="Ranking score"><b>${s.score}</b><span>${P.mode==='taste'?'taste':'macros'}</span></div></div>
+ <div class="row"><span class="pill ${s.match>=.999?'grn':s.match>=.7?'amb':''}">${Math.round(s.match*100)}% in pantry</span>${s.exp.slice(0,2).map(e=>`<span class="pill red">Uses ${esc(e.name)} (${e.dl<=0?'today':e.dl+'d'})</span>`).join('')}</div>
+ <div class="macros"><div><b>${r.kcal}</b>kcal</div><div><b>${r.p}g</b>protein</div><div><b>${r.c}g</b>carbs</div><div><b>${r.f}g</b>fat</div></div>
+ <div class="small muted">Per serving · taste ${r.taste}/10 · macro fit ${s.fit}/100</div>
+ ${s.missing.length?`<div class="miss">Missing: ${s.missing.map(m=>esc(m.l)+(m.part?' (need '+fq(m.q)+' '+esc(m.u)+' more)':'')).join(', ')}</div>`:'<div class="small" style="color:var(--basil)">You have everything.</div>'}
+ <details><summary>Ingredients &amp; steps</summary><ul class="ing">${ingHtml}</ul><ol class="small" style="padding-left:18px">${r.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${r.prep?`<p class="small"><b>Prep ahead:</b> ${esc(r.prep)}</p>`:''}</details>
+ <div class="row">${opt.party?`<label class="row small"><input type="checkbox" data-act="menu" data-id="${r.id}" ${opt.onMenu?'checked':''} style="width:22px;height:22px"> On the menu</label>`:`<button class="btn hot sm" data-act="cooked" data-id="${r.id}">Cooked this</button>`}<button class="btn alt sm" data-act="planIt" data-id="${r.id}" ${opt.party?'data-party="1"':''}>Add to plan</button></div></article>`}
+$('#rSearch').addEventListener('input',renderMeals);
+
+function cooked(id,scale=1){const r=R.find(x=>x.id===id);if(!r)return;const before=[];const used=[];
+ for(const g of r.ing){if(g.o)continue;let need=g.q*scale;const items=S.pantry.filter(x=>g.re.test(x.name)&&x.qty>0).sort((a,b)=>daysLeft(a.exp)-daysLeft(b.exp));
+  for(const x of items){if(need<=1e-6)break;const have=conv(x.qty,x.unit,g.u);if(have==null)continue;before.push({...x});const take=Math.min(have,need);const left=conv(have-take,g.u,x.unit);need-=take;used.push(fq(take)+' '+g.u+' '+g.l);
+   if(left<=0.01)St.delItem(x.id);else St.putItem({...x,qty:Math.round(left*100)/100})}}
+ const pk=P.active;const who=pk==='F'?['A','B']:[pk];const logs=who.map(k=>({id:uid(),date:ymd(today()),pk:k,rid:r.id,name:r.n,kcal:r.kcal,p:r.p,c:r.c,f:r.f}));logs.forEach(l=>St.log(l));
+ render();toast(`Logged ${r.n} for ${who.map(k=>S.profiles[k].name).join(' & ')}. Took ${used.length} ingredient${used.length===1?'':'s'} out of the pantry.`,()=>{before.forEach(x=>St.putItem(x));logs.forEach(l=>St.unlog(l.id));render()})}
+
+// ====== PARTY ======
+function renderParty(){const pa=S.party;$('#guestN').value=pa.guests;$('#guestOut').textContent=pa.guests;
+ $('#partyDiets').innerHTML=DIETS.map(([k,l])=>`<button class="chip" data-act="pdiet" data-v="${k}" aria-pressed="${pa.diets.includes(k)}">${l}</button>`).join('');
+ const ranked=R.filter(r=>r.party&&fits(r,pa.diets,'')).map(r=>{const scale=pa.guests/r.sv;return Object.assign(scoreRecipe(r,{scale,pk:'F',party:true}),{scale})}).sort((a,b)=>b.score-a.score);
+ const menu=pa.menu||ranked.slice(0,4).map(s=>s.r.id);
+ const now=ranked.filter(s=>!s.missing.length),need=ranked.filter(s=>s.missing.length);
+ $('#nowCount').textContent=now.length?now.length+' dish'+(now.length>1?'es':'')+' for '+pa.guests+' guests':'';
+ const card=s=>recipeCard(s,{scale:s.scale,servings:pa.guests,party:true,onMenu:menu.includes(s.r.id)});
+ $('#partyNow').innerHTML=now.map(card).join('')||`<p class="muted">Nothing can be made for ${pa.guests} from the pantry alone. The dishes below need a shop.</p>`;
+ $('#partyShopDishes').innerHTML=need.map(card).join('')||'<p class="muted">Everything fits your pantry.</p>';
+ // consolidated shopping list for dishes on the menu
+ const need2={};for(const s of ranked.filter(s=>menu.includes(s.r.id))){for(const g of s.r.ing){if(g.o)continue;const key=g.l.toLowerCase().replace(/^(fresh |canned )/,'');const k2=key+'|'+(UF[g.u]?UF[g.u][0]:g.u);
+   const base=UF[g.u]?(UF[g.u][0]==='m'?'oz':'cup'):g.u;const amt=conv(g.q*s.scale,g.u,base);(need2[k2]=need2[k2]||{l:g.l,u:base,ou:g.u,q:0,re:g.re,dishes:[]}).q+=amt;need2[k2].dishes.push(s.r.n)}}
+ const shop=[];for(const k in need2){const n=need2[k];const a=avail({re:n.re,u:n.u});const short=a.unk?0:n.q-a.amt;if(short>0.01){let q=short,u=n.u;if(u==='oz'&&n.ou==='lb'){q=q/16;u='lb'}if(u==='cup'&&q>=16){q=q/16;u='gal'}shop.push({k,t:`${fq(Math.ceil(q*4)/4)} ${u} ${n.l}`,d:[...new Set(n.dishes)]})}}
+ SHOP=shop;$('#shopList').innerHTML=shop.length?shop.map(x=>`<li class="${pa.checks[x.k]?'got':''}"><input type="checkbox" data-act="shopChk" data-k="${esc(x.k)}" ${pa.checks[x.k]?'checked':''} aria-label="Got ${esc(x.t)}"><span><b>${esc(x.t)}</b> <span class="small muted">for ${esc(x.d.join(', '))}</span></span></li>`).join(''):'<li class="muted">Nothing to buy for the dishes on the menu.</li>'}
+let SHOP=[];
+$('#guestN').addEventListener('input',e=>{S.party.guests=+e.target.value;$('#guestOut').textContent=S.party.guests;clearTimeout(gT);gT=setTimeout(()=>{St.party();renderParty()},250)});let gT;
+
+// ====== PLAN ======
+const SLOTS=[['b','Breakfast','08:00','08:30'],['l','Lunch','12:30','13:00'],['d','Dinner','18:30','19:15']];
+const weekDates=()=>Array.from({length:7},(_,i)=>ymd(addDays(today(),i)));
+function renderPlan(){const t=ymd(today());
+ $('#week').innerHTML=weekDates().map(dt=>{const d=S.plan[dt]||{};return`<div class="day ${dt===t?'today':''}"><h3>${esc(dt===t?'Today · '+fmtDate(dt):fmtDate(dt))}</h3>
+  ${SLOTS.map(([k,l])=>{const v=d[k];return`<div class="slot"><span class="lab">${l}</span>${v?`<span class="rn">${esc(v.name)}${v.servings?' <span class="small muted">· '+esc(v.servings)+' servings</span>':''}</span><div class="acts"><button class="btn alt sm" data-act="planCook" data-d="${dt}" data-s="${k}">Cooked</button><button class="btn alt sm" data-act="planDel" data-d="${dt}" data-s="${k}" aria-label="Remove ${esc(v.name)}">Remove</button></div>`:`<button class="add" data-act="planPick" data-d="${dt}" data-s="${k}">+ Add ${l.toLowerCase()}</button>`}</div>`}).join('')}
+  <div class="slot"><span class="lab">Prep tasks</span><ul class="prep">${(d.prep||[]).map((p,i)=>`<li><input type="checkbox" data-act="prepChk" data-d="${dt}" data-i="${i}" ${p.done?'checked':''} aria-label="Done: ${esc(p.t)}"><span style="${p.done?'text-decoration:line-through;color:var(--mut)':''}">${esc(p.t)}</span><button class="btn alt sm" style="margin-left:auto;min-height:32px" data-act="prepDel" data-d="${dt}" data-i="${i}" aria-label="Delete task">✕</button></li>`).join('')}</ul>
+  <form class="row" data-prepform="${dt}" style="flex-wrap:nowrap"><input type="text" placeholder="Add a prep task" aria-label="New prep task for ${esc(fmtDate(dt))}" style="min-height:40px"><button class="btn alt sm" type="submit">Add</button></form></div></div>`}).join('');
+ calStatus()}
+function calStatus(){const el=$('#calStatus');if(!P.calId){el.innerHTML='Calendar: not linked yet. Sync looks for a calendar called <b>Meal Plan &amp; Prep</b> in your Google Calendar, kept apart from your personal calendar. Times: breakfast 8:00, lunch 12:30, dinner 6:30, prep 5:00 pm.';return}
+ el.innerHTML='Syncing to Google Calendar: <b>'+esc(P.calName||P.calId)+'</b>. <button class="btn alt sm" data-act="calPick">Change</button>'}
+function planPick(dt,slot,presetId,party){const pk=P.active;const rules=profileRules(pk);
+ const opts=R.filter(r=>fits(r,rules.diets,rules.allergies)).map(r=>scoreRecipe(r)).sort((a,b)=>{const ma=(slot==='b')===a.r.meal.includes('breakfast'),mb=(slot==='b')===b.r.meal.includes('breakfast');return(mb-ma)||(b.score-a.score)});
+ if(presetId){sheet(`<h2>Add to plan</h2><p class="muted">${esc(R.find(r=>r.id===presetId).n)}</p><form id="ppForm" class="grid">
+  <label class="f">Day<select id="ppDay">${weekDates().map(d=>`<option value="${d}">${esc(fmtDate(d))}</option>`).join('')}</select></label>
+  <label class="f">Meal<select id="ppSlot">${SLOTS.map(([k,l])=>`<option value="${k}" ${(R.find(r=>r.id===presetId).meal.includes('breakfast')?'b':'d')===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  ${party?`<label class="f">Servings<input type="number" id="ppServ" value="${S.party.guests}"></label>`:''}
+  <div class="row"><button class="btn" type="submit">Add</button><button class="btn alt" type="button" data-act="close">Cancel</button></div></form>`);
+  $('#ppForm').addEventListener('submit',e=>{e.preventDefault();assign($('#ppDay').value,$('#ppSlot').value,presetId,party?Number($('#ppServ').value):null);closeSheet()});return}
+ sheet(`<h2>Pick a ${SLOTS.find(s=>s[0]===slot)[1].toLowerCase()}</h2><p class="muted small">${esc(fmtDate(dt))} · best first for ${esc(S.profiles[pk].name)}</p><div class="grid">${opts.map(s=>`<button class="btn alt" style="text-align:left;display:flex;justify-content:space-between;gap:8px" data-act="assign" data-d="${dt}" data-s="${slot}" data-id="${s.r.id}"><span>${esc(s.r.n)}<br><span class="small muted">${Math.round(s.match*100)}% in pantry${s.exp.length?' · uses expiring food':''} · ${s.r.kcal} kcal</span></span><b>${s.score}</b></button>`).join('')}</div>`)}
+function assign(dt,slot,id,servings){const r=R.find(x=>x.id===id);const d=S.plan[dt]=S.plan[dt]||{};d[slot]={id,name:r.n,...(servings?{servings}:{})};
+ let msg='Added '+r.n+' to '+fmtDate(dt);
+ if(r.prep){const pd=ymd(addDays(parseY(dt),-1))>=ymd(today())?ymd(addDays(parseY(dt),-1)):dt;const pdd=S.plan[pd]=S.plan[pd]||{};pdd.prep=pdd.prep||[];if(!pdd.prep.some(p=>p.t===r.prep)){pdd.prep.push({t:r.prep,done:false});msg+=', with a prep task on '+fmtDate(pd);if(pd!==dt)St.planDay(pd)}}
+ St.planDay(dt);render();toast(msg)}
+
+// Google Calendar sync (live through the viewer's own Claude connector)
+async function calFind(force){if(!mcp){toast('Calendar sync works when the app is opened inside Claude with Google Calendar connected.');return false}
+ try{const res=await mcp.callTool('Google Calendar','list_calendars',{pageSize:250});const cals=((res.payload&&res.payload.calendars)||[]).map(c=>({id:String(c.id||''),name:String(c.summary||c.id||'')})).filter(c=>c.id);
+  const hit=cals.find(c=>/meal\s*plan/i.test(c.name));if(hit&&!force){P.calId=hit.id;P.calName=hit.name;saveP();calStatus();return true}
+  sheet(`<h2>Which calendar?</h2>${hit?'':'<p>I couldn\'t find a calendar called <b>Meal Plan &amp; Prep</b>. To keep meals off your personal calendar, create it once in Google Calendar: on a computer, Settings → Add calendar → Create new calendar → name it "Meal Plan &amp; Prep". Then come back and tap Sync again. Nikhitha can subscribe to it from the same screen if you share it with her.</p>'}
+  <p class="small muted">Or pick an existing one (not recommended for personal calendars):</p><div class="grid">${cals.map(c=>`<button class="btn alt" style="text-align:left" data-act="calSet" data-id="${esc(c.id)}" data-n="${esc(c.name)}">${esc(c.name)}${/@gmail\.com$/.test(c.id)?' <span class="flag">personal</span>':''}</button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn alt" data-act="close">Cancel</button></div>`);return false}
+ catch(e){toast(mcpMsg(e,'Google Calendar'));return false}}
+function evFor(dt,k){const d=S.plan[dt]||{};if(k==='prep'){const open=(d.prep||[]).filter(p=>!p.done).map(p=>p.t);if(!open.length)return null;return{summary:'Prep: '+open.join('; '),start:dt+'T17:00:00',end:dt+'T17:30:00',desc:open.map(t=>'- '+t).join('\n')}}
+ const v=d[k];if(!v)return null;const s=SLOTS.find(x=>x[0]===k);const r=R.find(x=>x.id===v.id);
+ return{summary:s[1]+': '+v.name,start:dt+'T'+s[2]+':00',end:dt+'T'+s[3]+':00',desc:r?('Ingredients: '+r.ing.map(g=>fq(g.q*((v.servings||r.sv)/r.sv))+' '+g.u+' '+g.l).join(', ')+'\n\nFrom Pantry & Plate'):'From Pantry & Plate'}}
+async function calSync(){if(!P.calId){const ok=await calFind();if(!ok)return}
+ const btn=$('#calSyncBtn');btn.disabled=true;btn.textContent='Syncing…';let made=0,upd=0,del=0,fail=0;
+ for(const dt of weekDates()){const d=S.plan[dt]=S.plan[dt]||{};const ev=d.ev=d.ev||{};let changed=false;
+  for(const k of ['b','l','d','prep']){const want=evFor(dt,k);const have=ev[k];const h=want?want.summary+'|'+want.start:null;
+   try{if(want&&!have){const res=await mcp.callTool('Google Calendar','create_event',{calendarId:P.calId,summary:want.summary,startTime:want.start,endTime:want.end,description:want.desc,useDefaultReminders:false});
+      const p=res.payload||{};const id=p.id||p.eventId||(p.event&&p.event.id)||'';ev[k]={id:String(id),h,cal:P.calId};made++;changed=true}
+    else if(want&&have&&(have.h!==h||have.cal!==P.calId)){if(have.id&&have.cal===P.calId){await mcp.callTool('Google Calendar','update_event',{calendarId:P.calId,eventId:have.id,summary:want.summary,startTime:want.start,endTime:want.end,description:want.desc});ev[k]={...have,h};upd++}
+      else{const res=await mcp.callTool('Google Calendar','create_event',{calendarId:P.calId,summary:want.summary,startTime:want.start,endTime:want.end,description:want.desc,useDefaultReminders:false});const p=res.payload||{};ev[k]={id:String(p.id||p.eventId||(p.event&&p.event.id)||''),h,cal:P.calId};made++}changed=true}
+    else if(!want&&have){if(have.id)await mcp.callTool('Google Calendar','delete_event',{calendarId:have.cal||P.calId,eventId:have.id,notificationLevel:'NONE'});delete ev[k];del++;changed=true}}
+   catch(e){fail++;if(fail===1)toast(mcpMsg(e,'Google Calendar'));if(e&&/not_connected|not_found|consent|not_granted|needs_reauth/.test(e.code||''))break}}
+  if(!Object.keys(ev).length)delete d.ev;if(changed)St.planDay(dt)}
+ btn.disabled=false;btn.textContent='Sync to Google Calendar';render();
+ if(!fail)toast(made+upd+del?`Calendar updated: ${made} added, ${upd} changed, ${del} removed.`:'Calendar already matches this week.')}
+
+function icsText(){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pantry and Plate//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Meal Plan & Prep',
+ 'BEGIN:VTIMEZONE','TZID:America/Los_Angeles','BEGIN:DAYLIGHT','TZOFFSETFROM:-0800','TZOFFSETTO:-0700','TZNAME:PDT','DTSTART:19700308T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:-0700','TZOFFSETTO:-0800','TZNAME:PST','DTSTART:19701101T020000','RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU','END:STANDARD','END:VTIMEZONE'];
+ const ie=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';let n=0;
+ for(const dt of weekDates())for(const k of ['b','l','d','prep']){const e=evFor(dt,k);if(!e)continue;n++;const f=s=>s.replace(/[-:]/g,'');
+  L.push('BEGIN:VEVENT','UID:'+dt+'-'+k+'@pantry-and-plate','DTSTAMP:'+st,'DTSTART;TZID=America/Los_Angeles:'+f(e.start),'DTEND;TZID=America/Los_Angeles:'+f(e.end),'SUMMARY:'+ie(e.summary),'DESCRIPTION:'+ie(e.desc),'END:VEVENT')}
+ L.push('END:VCALENDAR');return{txt:L.join('\r\n'),n}}
+async function saveFile(filename,data,label){if(downloads){try{await downloads.save({filename,data});toast('Saved '+filename);return}catch(e){if(e&&/declin|cancel/i.test(String(e.code||e.message||'')))return}}
+ sheet(`<h2>${esc(label)}</h2><p class="small muted">This view can't save files, so copy the text and save it as <b>${esc(filename)}</b>.</p><textarea id="fileTxt" readonly style="min-height:220px;font-size:13px"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="copyFile">Copy</button><button class="btn alt" data-act="close">Close</button></div>`);$('#fileTxt').value=data}
+
+// ====== SETTINGS ======
+let setTabK='A';
+function settings(){const pk=setTabK;const pr=S.profiles[pk];
+ sheet(`<div class="row between"><h2>Settings</h2><button class="btn alt sm" data-act="close">Done</button></div>
+ <div class="chips" style="margin:6px 0 12px">${['A','B','F'].map(k=>`<button class="chip" data-act="setTab" data-v="${k}" aria-pressed="${pk===k}">${esc(S.profiles[k].name)}</button>`).join('')}<button class="chip" data-act="setTab" data-v="data" aria-pressed="${pk==='data'}">Data</button><button class="chip" data-act="setTab" data-v="arch" aria-pressed="${pk==='arch'}">How it connects</button></div>
+ <div id="setBody"></div>`);setBody()}
+function setBody(){const pk=setTabK,el=$('#setBody');
+ if(S.profiles[pk]){const pr=S.profiles[pk];el.innerHTML=`<form id="prForm" class="grid">
+  <label class="f">Name<input type="text" id="prName" value="${esc(pr.name)}"></label>
+  <p class="small muted" style="margin:0">Starting numbers are placeholders. Set your own daily targets.</p>
+  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label class="f">Calories / day<input type="number" id="prK" value="${esc(pr.kcal)}"></label><label class="f">Protein g<input type="number" id="prP" value="${esc(pr.p)}"></label><label class="f">Carbs g<input type="number" id="prC" value="${esc(pr.c)}"></label><label class="f">Fat g<input type="number" id="prF" value="${esc(pr.f)}"></label></div>
+  <div><span class="small muted">Dietary restrictions</span><div class="chips" style="margin-top:4px">${DIETS.map(([k,l])=>`<label class="chip"><input type="checkbox" value="${k}" class="prD" ${pr.diets.includes(k)?'checked':''}> ${l}</label>`).join('')}</div></div>
+  <label class="f">Allergies or foods to avoid (comma separated)<input type="text" id="prA" value="${esc(pr.allergies)}" placeholder="e.g. peanuts, shellfish"></label>
+  ${pk==='F'?`<label class="row small"><input type="checkbox" id="prKid" ${pr.kid?'checked':''} style="width:22px;height:22px"> Boost kid-friendly dishes in the Family view</label><p class="small muted" style="margin:0">The Family view also respects both partners' restrictions and allergies.</p>`:''}
+  <button class="btn" type="submit">Save ${esc(pr.name)}</button></form>`;
+  $('#prForm').addEventListener('submit',e=>{e.preventDefault();Object.assign(pr,{name:$('#prName').value.trim()||pr.name,kcal:+$('#prK').value||pr.kcal,p:+$('#prP').value||0,c:+$('#prC').value||0,f:+$('#prF').value||0,diets:[...document.querySelectorAll('.prD:checked')].map(i=>i.value),allergies:$('#prA').value.trim()});if(pk==='F')pr.kid=$('#prKid').checked;St.profiles();render();settings();toast('Saved '+pr.name)});return}
+ if(pk==='data'){el.innerHTML=`<h3>Where your data lives</h3><p class="small">${mode==='shared'?'<b>Shared.</b> Pantry, profiles, plan and meal log are stored with this app in your Claude account, so anyone you share it with as an Editor sees the same pantry, live.':'<b>This device only.</b> Changes are kept in this browser. Open the app inside Claude while signed in to use the shared pantry.'}</p>
+  <div class="row"><button class="btn alt" data-act="exportJson">Export backup (.json)</button><button class="btn alt" data-act="importJsonOpen">Import backup</button></div>
+  <h3 style="margin-top:16px">Start over</h3><p class="small muted">Replaces the pantry with the sample items. Plans and profiles stay.</p><button class="btn alt" data-act="resetSample">Load sample pantry</button>
+  <h3 style="margin-top:16px">Meal log</h3><p class="small muted">${S.log.length} meals logged.</p><button class="btn alt" data-act="clearOldLog">Remove entries older than 30 days</button>`;return}
+ el.innerHTML=ARCH}
+const ARCH=`<div class="arch"><h3>How this app connects, with the least effort</h3>
+<p><b>Shared pantry.</b> Your data is stored with the app inside your Claude account. Share it with Nikhitha as an <b>Editor</b> from the Share button, and you both see one pantry, live, from any phone or computer. She needs her own Claude account. Backup export and import are in Data.</p>
+<p><b>Gmail</b> <span class="live">Live</span>. The app uses the Gmail connection already in the viewer's Claude account. No Google Cloud project or OAuth app to set up. It searches only order emails from Whole Foods, Instacart, Amazon Fresh and Costco.com, and reads an email only when you tick it. It reads the Gmail of whoever is using the app. Someone you share it with from outside your Claude account's organization, like Nikhitha on her own account, can see and edit the pantry but may not get Gmail scanning, photo reading or calendar sync; those then stay on your phone.</p>
+<p><b>Receipt photos</b> <span class="live">Live</span>. Take or pick a photo; Claude reads it and you check the list. The first time, Claude asks you to allow this.</p>
+<p><b>Google Photos</b> <span class="prev">Not connected</span>. Google limited outside access to photo libraries in 2025 and there's no Claude connector for it, so an automatic album sync isn't possible today. The phone's photo picker reaches the same album in two taps.</p>
+<p><b>Google Calendar</b> <span class="live">Live</span>. Sync writes this week's meals and prep tasks to a calendar called "Meal Plan &amp; Prep", using the Calendar connection in Claude. Create that calendar once in Google Calendar so meals stay off your personal one, then share it with Nikhitha there. The .ics export works anywhere, with no connection.</p>
+<p><b>Costco</b> <span class="prev">No API</span>. Costco has no public receipt API. Costco.com orders arrive by email, so the Gmail scan covers them. Warehouse receipts live in the Costco app: screenshot one and use Choose photos. A fully automatic option would be a scheduled Claude task that signs in to costco.com in your own Chrome and copies new receipts; it would need your sign-in each time Costco asks and can break when Costco changes its site, so I haven't built it.</p>
+<p class="small muted">Shelf lives are general estimates for refrigerated or pantry storage. When in doubt, check the package and trust your nose.</p></div>`;
+
+// ====== events ======
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ const H={
+  prof:()=>{P.active=b.dataset.v;saveP();render()},
+  mode:()=>{P.mode=b.dataset.v;saveP();render()},
+  settings:()=>{setTabK='A';settings()},setTab:()=>{setTabK=b.dataset.v;settings()},close:closeSheet,
+  cat:()=>{P.cat=b.dataset.v;saveP();renderPantry()},
+  inc:()=>{const x=S.pantry.find(i=>i.id===id);if(x){St.putItem({...x,qty:Math.round((x.qty+step(x.unit))*100)/100});renderPantry()}},
+  dec:()=>{const x=S.pantry.find(i=>i.id===id);if(!x)return;const q=Math.round((x.qty-step(x.unit))*100)/100;if(q<=0){consume(x)}else{St.putItem({...x,qty:q});renderPantry()}},
+  consume:()=>{const x=S.pantry.find(i=>i.id===id);if(x){consume(x);closeSheet()}},
+  edit:()=>editSheet(id),
+  cookWith:()=>{const x=S.pantry.find(i=>i.id===id);if(!x)return;withItem=x.name;P.mealF='any';setTab('meals')},
+  clearWith:()=>{withItem='';renderMeals()},
+  mealF:()=>{P.mealF=b.dataset.v;saveP();renderMeals()},
+  cooked:()=>cooked(id),
+  planIt:()=>planPick(null,null,id,!!b.dataset.party),
+  planPick:()=>planPick(b.dataset.d,b.dataset.s),
+  assign:()=>{assign(b.dataset.d,b.dataset.s,id);closeSheet()},
+  planDel:()=>{const d=S.plan[b.dataset.d];if(d){delete d[b.dataset.s];St.planDay(b.dataset.d);renderPlan()}},
+  planCook:()=>{const v=(S.plan[b.dataset.d]||{})[b.dataset.s];if(v){const r=R.find(x=>x.id===v.id);cooked(v.id,v.servings&&r?v.servings/r.sv:1)}},
+  prepChk:()=>{const d=S.plan[b.dataset.d];if(d&&d.prep[b.dataset.i]){d.prep[b.dataset.i].done=b.checked;St.planDay(b.dataset.d);renderPlan()}},
+  prepDel:()=>{const d=S.plan[b.dataset.d];if(d&&d.prep){d.prep.splice(+b.dataset.i,1);St.planDay(b.dataset.d);renderPlan()}},
+  pdiet:()=>{const v=b.dataset.v,ds=S.party.diets;S.party.diets=ds.includes(v)?ds.filter(x=>x!==v):[...ds,v];S.party.menu=null;St.party();renderParty()},
+  menu:()=>{const ranked=R.filter(r=>r.party&&fits(r,S.party.diets,'')).map(r=>Object.assign(scoreRecipe(r,{scale:S.party.guests/r.sv,pk:'F',party:true}))).sort((a,c)=>c.score-a.score);let m=S.party.menu||ranked.slice(0,4).map(s=>s.r.id);m=b.checked?[...new Set([...m,id])]:m.filter(x=>x!==id);S.party.menu=m;St.party();renderParty()},
+  shopChk:()=>{S.party.checks[b.dataset.k]=b.checked;St.party();renderParty()},
+  copyShop:()=>copy(SHOP.length?'Party shopping list ('+S.party.guests+' guests)\n'+SHOP.map(x=>(S.party.checks[x.k]?'[x] ':'[ ] ')+x.t).join('\n'):'Nothing to buy.','Shopping list copied'),
+  gmailScan:gmailScan,gmailRead:gmailRead,
+  parseLocal:()=>{const t=$('#pasteBox').value;if(!t.trim()){toast('Paste a receipt first');return}REVSRC=null;showReview(parseLocal(t,$('#pasteCostco').checked),'the pasted receipt')},
+  parseClaude:async()=>{const t=$('#pasteBox').value;if(!t.trim()){toast('Paste a receipt first');return}if(!sample){toast('Claude reading isn\'t available in this view. Use "Read it here".');return}b.disabled=true;b.textContent='Reading…';
+   try{REVSRC=null;showReview(await claudeExtract(t),'the pasted receipt')}catch(err){toast(err&&err.code==='rate_limited'?'Claude is busy. Try again in a minute.':'Claude couldn\'t read that. Try "Read it here".')}b.disabled=false;b.textContent='Read with Claude'},
+  revAdd:reviewAdd,revClear:()=>{$('#review').style.display='none';REVSRC=null},
+  copyBm:()=>copy($('#bmCode').textContent,'Helper copied. Make a new bookmark and paste it as the address.'),
+  calSync:calSync,calPick:()=>calFind(true),
+  calSet:()=>{P.calId=id;P.calName=b.dataset.n;saveP();closeSheet();calStatus();toast('Calendar set. Tap Sync to send this week.')},
+  ics:()=>{const {txt,n}=icsText();if(!n){toast('Plan a meal first');return}saveFile('meal-plan-and-prep.ics',txt,'Calendar file')},
+  copyFile:()=>copy($('#fileTxt').value,'Copied'),
+  exportJson:()=>saveFile('pantry-backup-'+ymd(today())+'.json',JSON.stringify({v:1,pantry:S.pantry,profiles:S.profiles,plan:S.plan,log:S.log,party:S.party},null,1),'Backup'),
+  importJsonOpen:()=>sheet(`<h2>Import backup</h2><p class="small muted">Pick a backup file or paste its text. Pantry items, profiles and plans are added to what's here.</p><input type="file" id="impFile" accept=".json,application/json"><textarea id="impTxt" placeholder="Or paste backup text"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-act="importJson">Import</button><button class="btn alt" data-act="close">Cancel</button></div>`),
+  importJson:async()=>{let t=$('#impTxt').value;const f=$('#impFile').files[0];if(f)t=await f.text();try{const o=JSON.parse(t);let n=0;
+    (o.pantry||[]).forEach(x=>{if(x&&x.name){St.putItem({id:uid(),name:String(x.name),cat:CATS.includes(x.cat)?x.cat:'Pantry Staples',qty:Number(x.qty)||1,unit:UNITS.includes(x.unit)?x.unit:'ea',added:String(x.added||ymd(today())),exp:/^\d{4}-\d\d-\d\d$/.test(x.exp)?x.exp:ymd(addDays(today(),7)),src:'import'});n++}});
+    if(o.profiles)for(const k of ['A','B','F'])if(o.profiles[k])Object.assign(S.profiles[k],o.profiles[k]);St.profiles();
+    if(o.plan)for(const d in o.plan)if(/^\d{4}-\d\d-\d\d$/.test(d)){S.plan[d]=o.plan[d];St.planDay(d)}
+    closeSheet();render();toast('Imported '+n+' pantry items')}catch(err){toast('That backup could not be read')}},
+  resetSample:()=>{const old=S.pantry.slice();old.forEach(x=>St.delItem(x.id));seedPantry().forEach(x=>St.putItem(x));closeSheet();render();toast('Sample pantry loaded',()=>{S.pantry.slice().forEach(x=>St.delItem(x.id));old.forEach(x=>St.putItem(x));render()})},
+  clearOldLog:()=>{const cut=ymd(addDays(today(),-30));S.log.filter(x=>x.date<cut).forEach(x=>St.unlog(x.id));setBody();toast('Old entries removed')},
+  seedShared:()=>{seedPantry().forEach(x=>St.putItem(x));render()},
+  copyLocalToShared:()=>{(LOCALCOPY||[]).forEach(x=>St.putItem({...x}));render()}
+ };
+ if(H[a]){if(b.tagName==='BUTTON'&&b.type!=='submit')e.preventDefault();H[a]()}});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-prepform]');if(!f)return;e.preventDefault();const dt=f.dataset.prepform,inp=f.querySelector('input');const t=inp.value.trim();if(!t)return;
+ const d=S.plan[dt]=S.plan[dt]||{};d.prep=d.prep||[];d.prep.push({t,done:false});St.planDay(dt);renderPlan()});
+function consume(x){St.delItem(x.id);render();toast(x.name+' marked as used',()=>{St.putItem(x);render()})}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){sheet(`<h2>Copy this</h2><textarea id="fileTxt" readonly style="min-height:180px"></textarea><div class="row" style="margin-top:10px"><button class="btn alt" data-act="close">Close</button></div>`);$('#fileTxt').value=t;$('#fileTxt').select()}}
+
+function render(){renderHeader();if(P.tab==='pantry')renderPantry();if(P.tab==='meals')renderMeals();if(P.tab==='party')renderParty();if(P.tab==='plan')renderPlan()}
+addEventListener('claude:export',e=>e.detail&&e.detail.setRows&&e.detail.setRows('#pantryList',S.pantry.map(x=>({Item:x.name,Category:x.cat,Quantity:fq(x.qty)+' '+x.unit,'Use by':x.exp}))));
+
+// ====== shared storage via Claude ======
+let LOCALCOPY=null;
+async function connectShared(){let d=null;try{d=await window.claude?.use?.('db')}catch(e){}if(!d)return;db=d;syncMsg='Connecting…';renderHeader();
+ const timer=setTimeout(()=>{if(mode!=='shared'){syncMsg='Shared pantry not reachable yet';renderHeader()}},10000);
+ const got={};const ready=()=>{if(mode==='shared'||!got.pantry)return;clearTimeout(timer);LOCALCOPY=S.pantry.slice();mode='shared';syncMsg='';render();
+  if(!S.pantry.length)sheet(`<h2>The shared pantry is empty</h2><p>Start it with the sample items, or copy what's on this device.</p><div class="row"><button class="btn" data-act="seedShared">Load sample pantry</button><button class="btn alt" data-act="copyLocalToShared">Copy this device's pantry</button><button class="btn alt" data-act="close">Start empty</button></div>`)};
+ db.collection('pantry').onSnapshot(s=>{if(s.metadata.fromCache&&mode!=='shared')return;const arr=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata.fromCache)got.pantry=1;
+   if(got.pantry||s.size){S.pantry=arr;if(mode==='shared')render()}ready()},e=>{clearTimeout(timer);syncMsg='This device (shared pantry unavailable)';renderHeader()});
+ db.doc('app/profiles').onSnapshot(s=>{if(s.exists){const v=s.data();for(const k of ['A','B','F'])if(v[k])S.profiles[k]=Object.assign({},DEF_PROFILES[k],v[k])}if(mode==='shared')render()},()=>{});
+ db.collection('plan').onSnapshot(s=>{if(s.metadata.fromCache&&mode!=='shared')return;const o={};s.docs.forEach(x=>o[x.id]=JSON.parse(JSON.stringify(x.data())));S.plan=o;if(mode==='shared')render()},()=>{});
+ db.collection('log').orderBy('date','desc').limit(300).onSnapshot(s=>{if(s.metadata.fromCache&&mode!=='shared')return;S.log=s.docs.map(x=>({...x.data(),id:x.id}));if(mode==='shared')render()},()=>{});
+ db.doc('app/party').onSnapshot(s=>{if(s.exists){const v=JSON.parse(JSON.stringify(s.data()));S.party=Object.assign({guests:12,diets:[],menu:null,checks:{}},v)}if(mode==='shared'&&P.tab==='party')renderParty()},()=>{});
+ db.doc('app/processed').onSnapshot(s=>{if(s.exists)S.processed=JSON.parse(JSON.stringify(s.data()))},()=>{})}
+async function connectOthers(){try{mcp=await window.claude?.use?.('mcp')}catch(e){}if(!mcp){$('#gmBadge').className='prev';$('#gmBadge').textContent='Needs Claude';}
+ try{sample=await window.claude?.use?.('sample')}catch(e){}if(!sample){$('#phBadge').className='prev';$('#phBadge').textContent='Needs Claude';$('#parseClaudeBtn').disabled=true}
+ try{downloads=await window.claude?.use?.('downloads')}catch(e){}}
+
+// ====== boot ======
+function start(h){loadLocal();if(h&&h.tab)P.tab=h.tab;setTab(P.tab||'pantry');if(h){if(h.qa)$('#qaName').value=h.qa,qaHint();if(h.paste)$('#pasteBox').value=h.paste}
+ window.claude?.hot?.snapshot?.(()=>({tab:P.tab,qa:$('#qaName').value,paste:$('#pasteBox').value}));
+ setTimeout(()=>{connectShared();connectOthers()},0);
+ // refresh day-based labels after midnight
+ setInterval(()=>{const d=ymd(today());if(d!==lastDay){lastDay=d;render()}},60000)}
+let lastDay=ymd(today());
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
