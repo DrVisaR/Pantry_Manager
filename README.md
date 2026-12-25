@@ -9,7 +9,7 @@ This repository keeps all the versions of the app. Each version is in a folder o
 |---|---|---|---|---|
 | 1. Claude artifact | `/` (`index.html` in the top folder) | A Claude account. Open the file as a Claude artifact. | In the Claude account (artifact storage). In a normal browser: in that browser only. | First version (Dec 2026). No changes planned. |
 | 2. Web page with Google sign-in | `web-google-sheets/` | A Google account for each person. A Google Cloud project (one time, free). | In a Google Sheet in the Drive of each household. | Working version. Screen changes continue. Read `web-google-sheets/SETUP-GUIDE.md`. |
-| 3. Web page with Google sign-in and a Google AI key | (planned) | Version 2, plus an AI key from each person. | Same as version 2. | Planned. Not started. |
+| 3. Web page with Google sign-in and a Google AI key | `web-google-ai-key/` and `shared/` | Version 2, plus a free Google AI key from each person. The app also works with no key. | Same as version 2. The key stays on the phone. | New (Dec 2026). Tested only with fake Google services. Read `web-google-ai-key/SETUP-GUIDE.md`. |
 
 ## How to use the versions
 
@@ -32,7 +32,15 @@ This repository keeps all the versions of the app. Each version is in a folder o
 - A demo mode works with no sign-in. It uses sample data that stays in the browser.
 - GitHub Pages is not on for this repository. The setup guide tells how to turn it on.
 
+## Version 3 (`web-google-ai-key/`)
+
+- It does all that version 2 does. It also reads receipt photos and suggests recipes with Google AI.
+- Each person adds their own AI key in the app. If the AI does not work, the app does the same as version 2.
+- The look and the app code are in `shared/`. New versions use the same folder, so one change reaches all of them. Read `shared/README.md`.
+- `tools/one-file.js` puts a version in one file for a test or a sample page.
+
 ## Privacy
 
 This repository is public. Do not put names, email addresses, passwords or other private data in the files.
 The Google client ID, API key and project number of version 2 are not secret. Google lets them work only on your web address.
+A Google AI key is secret. Never put an AI key in this repository.
