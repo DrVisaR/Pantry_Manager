@@ -16,6 +16,7 @@ To get a key and add it, read `SETUP-GUIDE.md`.
 | `index.html` | Starts the app. It also holds the list of addresses that the page can connect to. |
 | `google-ai.js` | All code that touches the AI key. |
 | `../shared/` | The look and the app code. Other versions use the same files. |
+| `pantry-with-ai-key.html` | A copy of this version in one file. Save it on a computer and open it to try the app. Google sign-in does not work in this copy. After a change, make it again with `node tools/one-file.js web-google-ai-key/index.html web-google-ai-key/pantry-with-ai-key.html`. |
 | `tests/` | The tests and a fake Google AI. |
 
 ## How a receipt photo works
