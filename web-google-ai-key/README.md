@@ -76,6 +76,6 @@ CHROMIUM=/path/to/chromium node web-google-ai-key/tests/browser-check.mjs
 | `browser-check.mjs` | Real Chromium: the connection list, a real photo file, phone width. | 10 checks passed |
 
 The Google services and the AI answers in these tests are fake.
-The real Google AI service accepted the form of the request. It then refused the test key, which was not a real key.
+We also did one test with the real Google AI service and a key that was not real. Google accepted the form of the request and refused the key. The app showed the correct message.
 
 Not tested: a real AI key, real AI answers, real Google sign-in, the Google file picker with the connection list, iPhone and Android phones, and GitHub Pages.

@@ -10,7 +10,12 @@ The facts about Google come from the Google documents on Dec 25 2026. Google can
 - For this version, put the three Google values in `../shared/config.js`. Do not put them in `index.html`.
 - When GitHub Pages is on, the address of this version is `https://drvisar.github.io/Pantry_Manager/web-google-ai-key/`.
 
-You can try the AI part before the Google setup is complete. When GitHub Pages is on, open the page, tap **Try the demo**, and add a key.
+You can try the AI part before the Google setup is complete:
+
+1. Do `node tools/one-file.js web-google-ai-key/index.html pantry-ai.html` in the top folder of the repository. Or use the file that Claude gave you.
+2. Open the file in a browser on a computer.
+3. Tap **Try the demo with sample data**.
+4. Add your key as in section 4. The AI answers are then real. The pantry is sample data.
 
 ## 2. Read this first
 
