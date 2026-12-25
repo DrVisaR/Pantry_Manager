@@ -44,3 +44,14 @@ This repository keeps all the versions of the app. Each version is in a folder o
 This repository is public. Do not put names, email addresses, passwords or other private data in the files.
 The Google client ID, API key and project number of version 2 are not secret. Google lets them work only on your web address.
 A Google AI key is secret. Never put an AI key in this repository.
+
+## License
+
+This app uses the PolyForm Strict License 1.0.0. The `LICENSE` file has the full terms.
+
+- You can use the app free of charge for noncommercial purposes.
+- You cannot use the app for commercial purposes.
+- You cannot change the app, or make new work from it, without permission.
+- You cannot give copies to other persons without permission.
+
+To get permission, ask the owner of this repository.
