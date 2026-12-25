@@ -1,24 +1,38 @@
-# Household Pantry Manager
+# Pantry & Plate (Household Pantry Manager)
 
-A mobile-first pantry tracker and meal planner for a two-person household. It is one self-contained file, `index.html`, written in plain HTML, CSS and JavaScript, with no build step and no install.
+Pantry & Plate is a household pantry tracker and meal planner for two partners.
+This repository keeps all the versions of the app. Each version is in a folder of its own.
 
-## Features
+## Versions
 
-- **Pantry and expiry tracker:** add items by hand or paste a receipt (Costco abbreviations understood), mark things used, and see what expires soon.
-- **Order import:** scan Gmail for grocery order emails, including costco.com orders.
-- **Diet profiles:** one profile per person plus a Family view, each with calorie and macro targets, diets and allergies. Profile targets in the sample data are placeholders to change.
-- **Recipe ranking:** recipes ranked from what's in the pantry, with a toggle between taste and macros.
-- **Party mode:** scales party dishes to a guest count and builds a shopping list.
-- **7-day meal plan:** plan meals and prep tasks for the week, sync them to a Google Calendar called "Meal Plan & Prep", or download an `.ics` file.
-- **Backup:** export and import all data as JSON from Settings > Data.
+| Version | Folder | What it needs | Where the data is | Status |
+|---|---|---|---|---|
+| 1. Claude artifact | `/` (`index.html` in the top folder) | A Claude account. Open the file as a Claude artifact. | In the Claude account (artifact storage). In a normal browser: in that browser only. | First version (Dec 2026). No changes planned. |
+| 2. Web page with Google sign-in | `web-google-sheets/` | A Google account for each person. A Google Cloud project (one time, free). | In a Google Sheet in the Drive of each household. | Working version. Screen changes continue. Read `web-google-sheets/SETUP-GUIDE.md`. |
+| 3. Web page with Google sign-in and a Google AI key | (planned) | Version 2, plus an AI key from each person. | Same as version 2. | Planned. Not started. |
 
-## Where it runs best
+## How to use the versions
 
-**Inside Claude (as an artifact):** this is the full version. The pantry is stored with the app in your Claude account, so a partner added as an Editor sees the same pantry live. Gmail import and Google Calendar sync use the Gmail and Calendar connections in the viewer's Claude account.
+- Each folder has its own `README.md` with the files, the tests and the limits of that version.
+- A tag marks each saved state of a version. To see the tags, open **Tags** on the repository page.
+- To go back to a saved state, open the tag and download the files.
 
-**Anywhere else (any browser):** the app still works, but in local mode. Data is saved in that browser's localStorage only, so it does not sync between devices or people, and the Gmail and Calendar features are not available. Use the JSON export and import in Settings to move data between browsers.
+## Version 1 (top folder)
 
-## How to open it
+`index.html` is one file in plain HTML, CSS and JavaScript. It has no build step.
 
-- Download `index.html` and open it in any modern browser, on a phone or a computer.
-- Or publish it as an artifact in Claude to get shared storage and the Gmail and Calendar features.
+- Inside Claude (as an artifact), the pantry data is stored with the artifact. A partner who is an Editor sees the same pantry. Gmail import and Google Calendar sync use the connections in the Claude account of the person who uses it.
+- In another browser, the app works in local mode. The data stays in that browser only. Gmail and Calendar do not work.
+
+## Version 2 (`web-google-sheets/`)
+
+- One web page for all households. Each person signs in with Google.
+- The app makes a Google Sheet called "Pantry & Plate" in the Drive of the person who signs in first. The partner picks the shared sheet one time.
+- The page has no server and no database. The phone reads and writes the sheet directly.
+- A demo mode works with no sign-in. It uses sample data that stays in the browser.
+- GitHub Pages is not on for this repository. The setup guide tells how to turn it on.
+
+## Privacy
+
+This repository is public. Do not put names, email addresses, passwords or other private data in the files.
+The Google client ID, API key and project number of version 2 are not secret. Google lets them work only on your web address.
