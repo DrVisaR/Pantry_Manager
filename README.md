@@ -22,3 +22,14 @@ A mobile-first pantry tracker and meal planner for a two-person household. It is
 
 - Download `index.html` and open it in any modern browser, on a phone or a computer.
 - Or publish it as an artifact in Claude to get shared storage and the Gmail and Calendar features.
+
+## License
+
+This app uses the PolyForm Strict License 1.0.0. The `LICENSE` file has the full terms.
+
+- You can use the app free of charge for noncommercial purposes.
+- You cannot use the app for commercial purposes.
+- You cannot change the app, or make new work from it, without permission.
+- You cannot give copies to other persons without permission.
+
+To get permission, ask the owner of this repository.
