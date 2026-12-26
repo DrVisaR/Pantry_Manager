@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pantry &amp; Plate</title>
-<!-- Version 3: Google sign-in and a Google AI key from each person. Read README.md in this folder.
+<!-- Version 3: data on this device or Google sign-in, and an AI key from each person (Gemini, ChatGPT or Claude). Read README.md in this folder.
      The look and the app code are in ../shared/. This folder holds only the parts that are different in this version. -->
 <!-- The connection lock: the page can load code from, and send data to, only the addresses in this list.
      connect-src is the important line: it lists each service that can get data from the page. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none';
- connect-src https://accounts.google.com/gsi/ https://oauth2.googleapis.com https://www.googleapis.com https://sheets.googleapis.com https://generativelanguage.googleapis.com;
+ connect-src https://accounts.google.com/gsi/ https://oauth2.googleapis.com https://www.googleapis.com https://sheets.googleapis.com https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com;
  script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com;
  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://apis.google.com https://www.gstatic.com;
  font-src https://fonts.gstatic.com;
@@ -25,10 +25,10 @@
 <noscript><p>This app needs JavaScript.</p></noscript>
 <script src="../shared/config.js"></script>
 <script src="../shared/food-check.js"></script>
+<script src="../shared/nutrition.js"></script>
 <!-- AI part: start -->
-<script src="../shared/ai-samples.js"></script>
 <script src="../shared/ai.js"></script>
-<script src="google-ai.js"></script>
+<script src="ai-services.js"></script>
 <!-- AI part: end -->
 <script src="../shared/page.js"></script>
 <script src="../shared/app.js"></script>

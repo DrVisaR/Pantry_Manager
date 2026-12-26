@@ -7,7 +7,7 @@ document.body.insertAdjacentHTML('afterbegin',`
    <h1>Pantry &amp; Plate</h1>
   </div>
   <span class="sync" id="syncBadge">Loading…</span>
-  <button class="iconbtn" id="setBtn" aria-label="Profiles, data and connections" data-act="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="iconbtn" id="setBtn" aria-label="Settings" data-act="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </div>
 </header>
 <div id="modeBar" class="modebar hide" role="status"></div>
@@ -18,6 +18,8 @@ document.body.insertAdjacentHTML('afterbegin',`
  <button data-tab="meals"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/></svg>Meals</button>
  <button data-tab="party"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c1-4 4-5 6-5s5 1 6 5M12 20c1-4 2-5 4-5s5 1 6 5"/></svg>Party</button>
  <button data-tab="plan"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
+ <button data-tab="family"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M2 20c0-4 3-7 6-7s6 3 6 7M14.5 20c0-3 1-5 3-5s4 2 4 5"/></svg>Family</button>
+ <button data-tab="nutri"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8c-2-2-7-2-7 4 0 5 3 9 5 9 1 0 1-.5 2-.5s1 .5 2 .5c2 0 5-4 5-9 0-6-5-6-7-4z"/><path d="M12 8c0-3 1-5 4-5"/></svg><span class="nl">Nutritionist</span><span class="ns">Nutrition</span></button>
 </nav>
 
 <main>
@@ -33,7 +35,7 @@ document.body.insertAdjacentHTML('afterbegin',`
  <section class="tab" id="t-pantry">
   <form class="qa card" id="qaForm" autocomplete="off">
    <input type="text" id="qaName" placeholder="Add an item, e.g. spinach" aria-label="Item name" list="qaList">
-   <input type="number" id="qaQty" min="0" step="any" aria-label="Quantity" placeholder="Qty">
+   <input type="number" id="qaQty" min="0" step="any" inputmode="decimal" aria-label="Quantity" placeholder="Quantity">
    <select id="qaUnit" aria-label="Unit"></select>
    <select id="qaCat" aria-label="Category" class="full"></select>
    <button class="btn hot full" type="submit">Add</button>
@@ -50,6 +52,7 @@ document.body.insertAdjacentHTML('afterbegin',`
    <label class="qtog"><input type="checkbox" id="showQty"> Show amounts</label>
   </div>
   <div class="chips catrow" id="catChips"></div>
+  <div id="legend"></div>
   <div id="pantryList"></div>
  </section>
 
@@ -59,17 +62,17 @@ document.body.insertAdjacentHTML('afterbegin',`
   <p class="muted" style="margin:6px 0 14px">Every import ends in a review list, so nothing lands in the pantry until you tick it.</p>
   <div class="grid g2">
    <div class="card">
-    <div class="row between"><h3>Order emails</h3><span class="prev">Paste or upload</span></div>
+    <h3>Order emails</h3>
     <p class="small muted">The app does not read your Gmail. Google requires a paid yearly security review before an app can read other people's Gmail. Two easy routes:</p>
     <ol class="small" style="padding-left:18px">
      <li>Open the order email (Whole Foods, Instacart, Amazon Fresh, Costco.com). Select the item lines, copy them, and paste them in "Paste receipt text".</li>
      <li>On a computer, save the email as a file (Gmail: More > Download message), then upload it here.</li>
     </ol>
     <label class="btn alt" for="fileIn">Upload a receipt file</label><input id="fileIn" type="file" accept=".txt,.eml,.html,.htm,text/plain,text/html,message/rfc822" multiple class="hide">
-    <p class="small muted">The file is read on this phone. It does not go to Google.</p>
+    <p class="small muted">The app reads the file on this device. It does not send it to any service.</p>
    </div>
    <div class="card">
-    <div class="row between"><h3>Receipt photo</h3><span class="live" id="phBadge">Google reads it (signed in)</span></div>
+    <div class="row between"><h3>Receipt photo</h3><span class="live" id="phBadge"></span></div>
     <p class="small muted" id="phText">Take a photo of a paper receipt, or pick a screenshot of a Costco app receipt. Google reads the text, the app finds the items, and you check them.</p>
     <div class="row">
      <label class="btn alt" for="camIn">Take photo</label><input id="camIn" type="file" accept="image/*" capture="environment" class="hide">
@@ -88,11 +91,11 @@ E 987654 AVOCADOS 6CT 6.49
     <div class="row">
      <button class="btn" data-act="parseLocal">Read the items</button>
     </div>
-    <p class="small muted">This runs on your phone. After a photo or a file, its text also shows here, so you can fix a line and read it again.</p>
+    <p class="small muted">This runs on your device. After a photo or a file, its text also shows here, so you can fix a line and read it again.</p>
    </div>
    <div class="card">
-    <div class="row between"><h3>Costco warehouse receipts</h3><span class="prev">No Costco connection</span></div>
-    <p class="small">Costco has no public receipt API and doesn't email warehouse receipts, so there is no honest one-tap sync. Two low-effort routes:</p>
+    <h3>Costco warehouse receipts</h3>
+    <p class="small">Costco does not let apps read your receipts, and it does not send warehouse receipts by email. Two easy routes:</p>
     <ol class="small" style="padding-left:18px">
      <li><b>Phone:</b> Costco app → Account → Orders &amp; Purchases → Warehouse → open the receipt → screenshot → "Choose photos" above.</li>
      <li><b>Computer:</b> on costco.com open the same receipt, then use the copy helper below and paste into "Paste receipt text".</li>
@@ -104,23 +107,16 @@ E 987654 AVOCADOS 6CT 6.49
     </details>
     <p class="small muted">Costco.com online orders arrive by email. Paste or upload that email.</p>
    </div>
-   <div class="card mock">
-    <div class="row between"><h3>Google Photos receipt album</h3><span class="prev">Preview, not connected</span></div>
-    <p class="small">Google closed general photo-library access to outside apps in 2025. Until that changes, use "Take photo" or "Choose photos" above; on Android the picker can open your Google Photos receipts album directly.</p>
-    <button class="btn alt sm" disabled>Sync album (not available)</button>
-   </div>
   </div>
   <div id="review" class="card" style="margin-top:16px;display:none"></div>
  </section>
 
  <!-- MEALS -->
  <section class="tab" id="t-meals">
-  <div class="card" id="todayCard"></div>
+  <div id="todayCard"></div>
+  <div class="card" id="askCard"></div>
   <div id="aiMeals"></div>
-  <div class="secthead"><h2 id="mealsTitle">Suggested for you</h2>
-   <input type="search" id="rSearch" placeholder="Search recipes" aria-label="Search recipes" style="max-width:240px">
-  </div>
-  <div class="chips" id="mealChips"></div>
+  <div class="secthead hide" id="mealsHead"><h2 id="mealsTitle"></h2></div>
   <p class="note" id="hiddenNote"></p>
   <div class="grid g2" id="recipeList"></div>
  </section>
@@ -134,6 +130,7 @@ E 987654 AVOCADOS 6CT 6.49
    <p class="small" style="margin:8px 0 4px"><b>Guest dietary needs</b> (every dish must fit all ticked)</p>
    <div class="chips" id="partyDiets"></div>
    <p class="note" style="margin-top:8px">The taste or macros switch at the top re-ranks these dishes too. Quantities scale so each dish serves every guest.</p>
+   <p class="note" id="partyAvoid"></p>
   </div>
   <div class="secthead"><h2>Make now from your pantry</h2><span class="note" id="nowCount"></span></div>
   <div class="grid g2" id="partyNow"></div>
@@ -153,6 +150,20 @@ E 987654 AVOCADOS 6CT 6.49
   </div>
   <p class="small muted" id="calStatus" style="margin:8px 0 14px"></p>
   <div class="week" id="week"></div>
+ </section>
+
+ <!-- FAMILY -->
+ <section class="tab" id="t-family">
+  <div class="row between"><h2>Your family</h2><button class="btn hot" data-act="memAdd">Add a person</button></div>
+  <p class="muted" style="margin:6px 0 14px">Allergies, diets and goals here change the recipe ideas, the plan and the shopping advice.</p>
+  <div class="grid g2" id="familyList"></div>
+ </section>
+
+ <!-- NUTRITIONIST -->
+ <section class="tab" id="t-nutri">
+  <h2>Nutritionist</h2>
+  <p class="muted" style="margin:6px 0 14px">What to buy next, from the food that you bought and cooked, public health guidelines, and the goals of each person.</p>
+  <div id="nutriBody"></div>
  </section>
 </main>
 

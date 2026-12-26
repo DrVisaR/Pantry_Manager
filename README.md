@@ -9,7 +9,7 @@ This repository keeps all the versions of the app. Each version is in a folder o
 |---|---|---|---|---|
 | 1. Claude artifact | `/` (`index.html` in the top folder) | A Claude account. Open the file as a Claude artifact. | In the Claude account (artifact storage). In a normal browser: in that browser only. | First version (Dec 2026). No changes planned. |
 | 2. Web page with Google sign-in | `web-google-sheets/` | A Google account for each person. A Google Cloud project (one time, free). | In a Google Sheet in the Drive of each household. | Working version. Screen changes continue. Read `web-google-sheets/SETUP-GUIDE.md`. |
-| 3. Web page with Google sign-in and a Google AI key | `web-google-ai-key/` and `shared/` | Version 2, plus a free Google AI key from each person. The app also works with no key. | Same as version 2. The key stays on the phone. | New (Dec 2026). Tested only with fake Google services. Read `web-google-ai-key/SETUP-GUIDE.md`. |
+| 3. Your own data, and an AI service that you choose | `web-google-ai-key/` and `shared/` | Nothing, to use it on one computer. A key for Gemini, ChatGPT or Claude is optional. The Google setup of version 2, to share the data. | In the browser. After Google sign-in: in a Google Sheet, as in version 2. The key stays on the device. | Current work (Dec 2026). Tested with fake AI and Google services. Read `web-google-ai-key/SETUP-GUIDE.md`. |
 
 ## How to use the versions
 
@@ -34,16 +34,18 @@ This repository keeps all the versions of the app. Each version is in a folder o
 
 ## Version 3 (`web-google-ai-key/`)
 
-- It does all that version 2 does. It also reads receipt photos and suggests recipes with Google AI.
-- Each person adds their own AI key in the app. If the AI does not work, the app does the same as version 2.
+- It starts empty and keeps your own data. It works on one computer with no account: save `web-google-ai-key/pantry-with-ai-key.html` and open it.
+- It has a Family tab and a Nutritionist tab.
+- Each person can add a key for Gemini, ChatGPT or Claude in the app. The AI reads receipt photos, makes recipes and writes a nutrition plan.
+- With Google sign-in, a family can share the data in a Google Sheet.
 - The look and the app code are in `shared/`. New versions use the same folder, so one change reaches all of them. Read `shared/README.md`.
-- `tools/one-file.js` puts a version in one file for a test or a sample page.
+- `tools/one-file.js` puts a version in one file.
 
 ## Privacy
 
 This repository is public. Do not put names, email addresses, passwords or other private data in the files.
 The Google client ID, API key and project number of version 2 are not secret. Google lets them work only on your web address.
-A Google AI key is secret. Never put an AI key in this repository.
+An AI key is secret. Never put an AI key in this repository.
 
 ## License
 
